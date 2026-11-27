@@ -10,6 +10,8 @@ import MicButton from "@/components/MicButton";
 import ReadBack from "@/components/ReadBack";
 import RightNowScreen from "@/components/RightNowScreen";
 import TypeFallback from "@/components/TypeFallback";
+import { nextDemoMove } from "@/lib/demo";
+import { applyLlmFacts, type LlmFacts } from "@/lib/extract/merge";
 import {
   acknowledgeHangup,
   applyUserText,
@@ -73,15 +75,21 @@ export default function CaseFlow({ id }: { id: string }) {
   const [supported, setSupported] = useState(true);
   const [micError, setMicError] = useState<string | null>(null);
   const [showType, setShowType] = useState(false);
+  const [offlineExtract, setOfflineExtract] = useState(false);
   const session = useRef<ListenSession | null>(null);
   const dataRef = useRef<Case | null>(null);
   const heard = useRef("");
+  const submitRef = useRef<(text: string) => void>(() => undefined);
 
   useEffect(() => {
     const found = getCase(id);
     if (!found) setMissing(true);
     else setData(hydrate(found));
     setSupported(recognitionSupported());
+    fetch("/api/health")
+      .then((response) => response.json())
+      .then((body: { llm?: boolean }) => setOfflineExtract(!body.llm))
+      .catch(() => setOfflineExtract(true));
   }, [id]);
 
   useEffect(() => {
@@ -89,6 +97,25 @@ export default function CaseFlow({ id }: { id: string }) {
   }, [data]);
 
   const prompt = data ? promptFor(data) : "";
+
+  useEffect(() => {
+    if (!data?.ui.demo || data.ui.step === "documents") return;
+    const move = nextDemoMove(data);
+    if (!move) return;
+    const timer = window.setTimeout(() => {
+      const latest = dataRef.current;
+      if (!latest || latest.ui.step === "documents") return;
+      const fresh = nextDemoMove(latest);
+      if (!fresh) return;
+      if (fresh.type === "say") submitRef.current(fresh.text);
+      if (fresh.type === "hangup") commit(acknowledgeHangup(latest));
+      if (fresh.type === "rightNow") commit(finishRightNow(latest));
+      if (fresh.type === "toAck") {
+        commit({ ...latest, ui: { ...latest.ui, step: "ack", readback: undefined } });
+      }
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [data]);
 
   useEffect(() => {
     if (!data || !prompt) return;
@@ -134,7 +161,7 @@ export default function CaseFlow({ id }: { id: string }) {
         const latest = dataRef.current;
         const text = heard.current.trim();
         if (!latest || !text || reason === "error") return;
-        commit(applyUserText(latest, text));
+        submitText(text);
       },
     });
     if (!active) {
@@ -145,6 +172,27 @@ export default function CaseFlow({ id }: { id: string }) {
     session.current = active;
     setListening(true);
   }
+
+  function submitText(text: string) {
+    const current = dataRef.current;
+    if (!current) return;
+    const ruled = applyUserText(current, text);
+    commit(ruled);
+    void fetch("/api/extract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transcript: text }),
+    })
+      .then((response) => response.json())
+      .then((body: { available?: boolean; facts?: LlmFacts | null }) => {
+        if (body.available === false) setOfflineExtract(true);
+        const latest = dataRef.current;
+        if (!latest || !body.facts) return;
+        commit(applyLlmFacts(latest, body.facts, text));
+      })
+      .catch(() => undefined);
+  }
+  submitRef.current = submitText;
 
   function changeLanguage(lang: LangCode) {
     if (!data) return;
@@ -176,6 +224,7 @@ export default function CaseFlow({ id }: { id: string }) {
             {t(data.language, "home")}
           </Link>
           <h1 className="text-[28px] font-bold">Pehla Ghanta</h1>
+          {offlineExtract ? <p className="text-[16px] text-navy/70">{t(data.language, "offlineExtract")}</p> : null}
         </div>
         <LanguageChip lang={data.language} onChange={changeLanguage} />
       </header>
@@ -227,7 +276,14 @@ export default function CaseFlow({ id }: { id: string }) {
               </button>
             ) : null}
           </div>
-          {!supported ? <p className="text-[20px]">{t(data.language, "voiceBestInChrome")}</p> : null}
+          {!supported ? (
+            <p className="text-[20px]">
+              {t(data.language, "voiceBestInChrome")}{" "}
+              <Link href="/" className="underline">
+                {t(data.language, "tryDemo")}
+              </Link>
+            </p>
+          ) : null}
           {micError === "not-allowed" ? <p className="text-[20px]">{t(data.language, "micDenied")}</p> : null}
           {micError === "network" ? <p className="text-[20px]">{t(data.language, "offlineSpeech")}</p> : null}
           {needType ? (
@@ -236,7 +292,7 @@ export default function CaseFlow({ id }: { id: string }) {
               placeholder={t(data.language, "typePlaceholder")}
               sendLabel={t(data.language, "send")}
               note={data.ui.askRepeat ? t(data.language, "repeatCloser") : undefined}
-              onSubmit={(text) => commit(applyUserText(data, text))}
+              onSubmit={submitText}
             />
           ) : (
             <button type="button" className="min-h-14 text-left text-[20px] underline" onClick={() => setShowType(true)}>
@@ -289,7 +345,7 @@ export default function CaseFlow({ id }: { id: string }) {
             label={t(data.language, "typeInstead")}
             placeholder={t(data.language, "typePlaceholder")}
             sendLabel={t(data.language, "send")}
-            onSubmit={(text) => commit(applyUserText(data, text))}
+            onSubmit={submitText}
           />
         </section>
       ) : null}
