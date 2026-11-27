@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import Card1930 from "@/components/Card1930";
 import Checklist from "@/components/Checklist";
 import LanguageChip from "@/components/LanguageChip";
 import MicButton from "@/components/MicButton";
@@ -243,10 +244,23 @@ export default function CaseFlow({ id }: { id: string }) {
       ) : null}
 
       {data.ui.step === "card" ? (
-        <section aria-live="polite">
-          <p className="text-[24px] font-semibold">{t(data.language, "continueBtn")}</p>
-          <p className="mt-2 text-[18px]">{t(data.language, "notFiledYet")}</p>
+        <section className="flex flex-col gap-4" aria-live="polite">
+          <Card1930 data={data} />
+          <p className="text-[18px]">{t(data.language, "notFiledYet")}</p>
+          <button
+            type="button"
+            className="min-h-14 rounded-2xl bg-navy text-[20px] font-semibold text-white"
+            onClick={() => commit({ ...data, ui: { ...data.ui, step: "ack" } })}
+          >
+            {t(data.language, "ackPrompt")}
+          </button>
         </section>
+      ) : null}
+
+      {data.ui.step === "ack" ? (
+        <p className="text-[28px] font-semibold" aria-live="polite">
+          {t(data.language, "ackPrompt")}
+        </p>
       ) : null}
 
       {data.transcript.length > 0 ? (
