@@ -53,6 +53,9 @@ export interface CaseUi {
   rightNowTicks: { block: boolean; otp: boolean; hang: boolean };
   demo: boolean;
   demoCursor: number;
+  askRepeat: boolean;
+  allowSkip: boolean;
+  safetySeen: boolean;
 }
 
 export interface TranscriptLine {

@@ -25,6 +25,9 @@ export function createCase(language: LangCode, demo = false): Case {
       rightNowTicks: { block: false, otp: false, hang: false },
       demo,
       demoCursor: 0,
+      askRepeat: false,
+      allowSkip: false,
+      safetySeen: false,
     },
   };
 }
@@ -106,4 +109,11 @@ export function loadLanguage(): LangCode | null {
 export function saveLanguage(lang: LangCode): void {
   if (!canUseStorage()) return;
   window.localStorage.setItem(LANG_KEY, lang);
+}
+
+export function displayValue(field: string, value: string): string {
+  if (field === "moneyWentTo" && /^\d{9,18}$/.test(value)) {
+    return `•••• ${value.slice(-4)}`;
+  }
+  return value;
 }
