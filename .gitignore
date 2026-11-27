@@ -2,6 +2,7 @@ node_modules
 .next
 out
 .env
+*.tsbuildinfo
 *.log
 npm-debug.log*
 .DS_Store
