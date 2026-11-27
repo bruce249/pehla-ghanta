@@ -20,6 +20,12 @@ function shown(c: Case, field: string): string {
   const value = (c as unknown as Record<string, unknown>)[field];
   if (value === undefined || value === "") return "";
   if (typeof value === "boolean") return value ? "yes" : "no";
+  if (field === "debitTime") {
+    const date = new Date(String(value));
+    if (!Number.isNaN(date.getTime())) {
+      return date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+    }
+  }
   return displayValue(field, String(value));
 }
 
