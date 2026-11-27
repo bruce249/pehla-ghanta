@@ -232,6 +232,11 @@ function applyReadback(c: Case, text: string, now: Date): Case {
     c.fieldStatus[reading.field] = "confirmed";
     c.ui.readback = undefined;
     c.ui.attempts[reading.field] = 0;
+    if (reading.field === "ackNumber") {
+      c.status = "reported";
+      c.ui.step = "documents";
+      return c;
+    }
     return jumpOrAdvance(c, text);
   }
   if (skipPhrase(text)) {
@@ -349,7 +354,28 @@ export function applyUserText(c: Case, text: string, now = new Date()): Case {
     if (next.ui.step === "card") next.ui.step = "questions";
     return applyQuestion(next, clean, now);
   }
+  if (next.ui.step === "ack") return applyAck(next, clean);
   return next;
+}
+
+function applyAck(c: Case, text: string): Case {
+  if (skipPhrase(text)) {
+    c.ui.allowSkip = true;
+    return c;
+  }
+  const spoken = parseSpokenDigits(text);
+  const digits = (spoken || text.replace(/\D/g, "")).replace(/\s/g, "");
+  if (!/^\d{6,22}$/.test(digits)) {
+    const attempts = (c.ui.attempts.ackNumber || 0) + 1;
+    c.ui.attempts.ackNumber = attempts;
+    c.ui.allowSkip = attempts >= 2;
+    return c;
+  }
+  c.ackNumber = digits;
+  c.fieldStatus.ackNumber = "found";
+  c.ui.readback = { field: "ackNumber", value: digits };
+  c.ui.allowSkip = false;
+  return c;
 }
 
 export function acknowledgeHangup(c: Case): Case {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Card1930 from "@/components/Card1930";
 import Checklist from "@/components/Checklist";
+import DocumentView from "@/components/DocumentView";
 import LanguageChip from "@/components/LanguageChip";
 import MicButton from "@/components/MicButton";
 import ReadBack from "@/components/ReadBack";
@@ -51,6 +52,11 @@ function promptFor(data: Case): string {
     return t(data.language, data.ui.askRepeat ? "repeatCloser" : "listenPrompt");
   }
   if (data.ui.step === "rightNow") return t(data.language, "rightNowTitle");
+  if (data.ui.step === "ack") {
+    if (data.ui.readback) return `${readBackSpeech(data.ui.readback.value)}, ${t(data.language, "sahiHai")}`;
+    return t(data.language, "ackPrompt");
+  }
+  if (data.ui.step === "documents") return t(data.language, "ackSaved");
   if (data.ui.readback) {
     return `${readBackSpeech(data.ui.readback.value)}, ${t(data.language, "sahiHai")}`;
   }
@@ -258,10 +264,37 @@ export default function CaseFlow({ id }: { id: string }) {
       ) : null}
 
       {data.ui.step === "ack" ? (
-        <p className="text-[28px] font-semibold" aria-live="polite">
-          {t(data.language, "ackPrompt")}
-        </p>
+        <section className="flex flex-col gap-4">
+          {data.ui.readback ? (
+            <ReadBack text={prompt} />
+          ) : (
+            <p className="text-[28px] font-semibold" aria-live="polite">
+              {prompt}
+            </p>
+          )}
+          <p className="text-[18px]">{t(data.language, "notFiledYet")}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <MicButton
+              label={listening ? t(data.language, "listening") : t(data.language, "micCta")}
+              listening={listening}
+              onPress={beginListen}
+            />
+            {listening ? (
+              <button type="button" className="min-h-14 rounded-2xl border-2 border-navy px-5 text-[22px]" onClick={stopListening}>
+                {t(data.language, "done")}
+              </button>
+            ) : null}
+          </div>
+          <TypeFallback
+            label={t(data.language, "typeInstead")}
+            placeholder={t(data.language, "typePlaceholder")}
+            sendLabel={t(data.language, "send")}
+            onSubmit={(text) => commit(applyUserText(data, text))}
+          />
+        </section>
       ) : null}
+
+      {data.ui.step === "documents" ? <DocumentView data={data} /> : null}
 
       {data.transcript.length > 0 ? (
         <section aria-label="transcript">
