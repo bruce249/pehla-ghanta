@@ -123,7 +123,8 @@ export type MessageKey =
   | "docStatement"
   | "docEmail"
   | "docEvidence"
-  | "home";
+  | "home"
+  | "openCase";
 
 const STRINGS: Record<UiLang, Record<MessageKey, string>> = {
   hi: {
@@ -216,6 +217,7 @@ const STRINGS: Record<UiLang, Record<MessageKey, string>> = {
     docEmail: "Bank ko email",
     docEvidence: "Saboot ki list",
     home: "Home",
+    openCase: "Kholen",
   },
   en: {
     tagline: "Tell us what happened. We will write the rest.",
@@ -307,6 +309,7 @@ const STRINGS: Record<UiLang, Record<MessageKey, string>> = {
     docEmail: "Email to the bank",
     docEvidence: "Evidence list",
     home: "Home",
+    openCase: "Open",
   },
   ta: {
     tagline: "Enna nadanthudhu sollunga. Micham naanga ezhuthu vidrom.",
@@ -398,6 +401,7 @@ const STRINGS: Record<UiLang, Record<MessageKey, string>> = {
     docEmail: "Bank ku email",
     docEvidence: "Evidence list",
     home: "Home",
+    openCase: "Thirappu",
   },
   bn: {
     tagline: "Ki hoyeche bolun. Baki amra likhe debo.",
@@ -489,6 +493,7 @@ const STRINGS: Record<UiLang, Record<MessageKey, string>> = {
     docEmail: "Bank ke email",
     docEvidence: "Proof er list",
     home: "Home",
+    openCase: "Kholun",
   },
   mr: {
     tagline: "Kay zale te sanga. Baki aamhi lihun deu.",
@@ -580,6 +585,7 @@ const STRINGS: Record<UiLang, Record<MessageKey, string>> = {
     docEmail: "Bank la email",
     docEvidence: "Puraavyachi yadi",
     home: "Home",
+    openCase: "Ughada",
   },
 };
 
