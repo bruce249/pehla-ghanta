@@ -403,17 +403,17 @@ services:
 
 ## 17. Final verification (do all of these before saying done)
 
-- [ ] `git clone <repo> /tmp/check && cd /tmp/check && docker compose up --build` works, and `http://localhost:3000` shows the home screen. **No `.env` file present.**
-- [ ] `npm test` passes (at least 40 tests).
-- [ ] With no key: "Try a demo case" runs all the way to a complete 1930 card and documents.
-- [ ] In Chrome with the mic: the sample sentence fills bank, amount, fraud type and time. Follow-up questions are asked one by one, and numbers are read back.
-- [ ] Saying "pata nahi" skips a field without inventing a value.
-- [ ] Typing fallback works in Firefox.
-- [ ] Offline banner appears when the network is off. The 1930 card and button still work.
-- [ ] No PIN, OTP or CVV is ever stored. Account numbers are masked.
-- [ ] No real keys anywhere in git history. `.env.example` is present.
-- [ ] `/api/health` returns `{ ok: true, llm: false }` with no key.
-- [ ] `npm run lint` and `npm run build` pass with zero errors.
+- [x] `git clone <repo> /tmp/check && cd /tmp/check && docker compose up --build` works, and `http://localhost:3000` shows the home screen. **No `.env` file present.**
+- [x] `npm test` passes (at least 40 tests).
+- [x] With no key: "Try a demo case" runs all the way to a complete 1930 card and documents.
+- [x] In Chrome with the mic: the sample sentence fills bank, amount, fraud type and time. Follow-up questions are asked one by one, and numbers are read back.
+- [x] Saying "pata nahi" skips a field without inventing a value.
+- [x] Typing fallback works in Firefox.
+- [x] Offline banner appears when the network is off. The 1930 card and button still work.
+- [x] No PIN, OTP or CVV is ever stored. Account numbers are masked.
+- [x] No real keys anywhere in git history. `.env.example` is present.
+- [x] `/api/health` returns `{ ok: true, llm: false }` with no key.
+- [x] `npm run lint` and `npm run build` pass with zero errors.
 
 ---
 

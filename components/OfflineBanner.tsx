@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { t } from "@/lib/i18n";
+import { defaultLanguage, isLangCode, t } from "@/lib/i18n";
 import { loadLanguage } from "@/lib/storage";
 import type { LangCode } from "@/lib/types";
 
@@ -11,7 +11,7 @@ export default function OfflineBanner() {
 
   useEffect(() => {
     const saved = loadLanguage();
-    if (saved) setLang(saved);
+    setLang(saved && isLangCode(saved) ? saved : defaultLanguage());
     const sync = () => setOnline(navigator.onLine);
     sync();
     window.addEventListener("online", sync);
