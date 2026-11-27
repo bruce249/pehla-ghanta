@@ -3,7 +3,7 @@ export interface BankInfo {
   name: string;
   aliases: string[];
   // TODO: confirm the official fraud-desk number with the bank before publishing a dialer link.
-  phone: null;
+  phone: string | null;
   website: string;
 }
 

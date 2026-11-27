@@ -6,6 +6,7 @@ import Checklist from "@/components/Checklist";
 import LanguageChip from "@/components/LanguageChip";
 import MicButton from "@/components/MicButton";
 import ReadBack from "@/components/ReadBack";
+import RightNowScreen from "@/components/RightNowScreen";
 import TypeFallback from "@/components/TypeFallback";
 import {
   acknowledgeHangup,
@@ -186,34 +187,11 @@ export default function CaseFlow({ id }: { id: string }) {
       ) : null}
 
       {data.ui.step === "rightNow" && !hangup ? (
-        <section aria-live="polite">
-          <h2 className="text-[28px] font-bold">{t(data.language, "rightNowTitle")}</h2>
-          <div className="mt-4 flex flex-col gap-3">
-            {(["block", "otp", "hang"] as const).map((key) => {
-              const label = key === "block" ? "blockNow" : key === "otp" ? "noOtp" : "hangRefund";
-              const done = data.ui.rightNowTicks[key];
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={done}
-                  onClick={() => commit(tickRightNow(data, key))}
-                  className="min-h-14 rounded-2xl border-2 border-navy px-4 text-left text-[20px]"
-                >
-                  {done ? "✓ " : ""}
-                  {t(data.language, label)}
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            className="mt-4 min-h-14 w-full rounded-2xl bg-navy text-[22px] font-semibold text-white"
-            onClick={() => commit(finishRightNow(data))}
-          >
-            {t(data.language, "continueBtn")}
-          </button>
-        </section>
+        <RightNowScreen
+          data={data}
+          onTick={(key) => commit(tickRightNow(data, key))}
+          onContinue={() => commit(finishRightNow(data))}
+        />
       ) : null}
 
       {(data.ui.step === "listen" || data.ui.step === "questions") && !hangup ? (
