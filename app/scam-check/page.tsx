@@ -23,6 +23,7 @@ export default function ScamCheckPage() {
   const [listening, setListening] = useState(false);
   const [supported, setSupported] = useState(true);
   const [result, setResult] = useState<ScamResult | null>(null);
+  const [secondLook, setSecondLook] = useState<string | null>(null);
   const [story, setStory] = useState("");
   const session = useRef<ListenSession | null>(null);
   const heard = useRef("");
@@ -44,8 +45,19 @@ export default function ScamCheckPage() {
     const next = classifyScam(text);
     setStory(text);
     setResult(next);
+    setSecondLook(null);
     setInterim("");
     void speak(`${t(lang, VERDICT_KEY[next.verdict])}. ${next.reason}`, lang);
+    void fetch("/api/scam", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transcript: text }),
+    })
+      .then((response) => response.json())
+      .then((body: { available?: boolean; opinion?: { reason?: string } | null }) => {
+        if (body.available && body.opinion?.reason && next.verdict !== "scam") setSecondLook(body.opinion.reason);
+      })
+      .catch(() => undefined);
   }
 
   function begin() {
@@ -109,6 +121,7 @@ export default function ScamCheckPage() {
         <section className="rounded-3xl border-2 border-navy px-4 py-5" aria-live="polite">
           <h2 className="text-[28px] font-bold">{t(lang, VERDICT_KEY[result.verdict])}</h2>
           <p className="mt-2 text-[20px] leading-snug">{result.reason}</p>
+          {secondLook ? <p className="mt-2 text-[18px]">{secondLook}</p> : null}
           <button
             type="button"
             className="mt-4 min-h-14 w-full rounded-2xl bg-navy text-[20px] font-semibold text-white"
