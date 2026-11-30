@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import LanguageChip from "@/components/LanguageChip";
+import AppHeader from "@/components/AppHeader";
 import MicButton from "@/components/MicButton";
 import TypeFallback from "@/components/TypeFallback";
 import { defaultLanguage, isLangCode, t } from "@/lib/i18n";
@@ -24,7 +23,7 @@ export default function ScamCheckPage() {
   const [supported, setSupported] = useState(true);
   const [result, setResult] = useState<ScamResult | null>(null);
   const [secondLook, setSecondLook] = useState<string | null>(null);
-  const [story, setStory] = useState("");
+  const [showType, setShowType] = useState(false);
   const session = useRef<ListenSession | null>(null);
   const heard = useRef("");
 
@@ -43,11 +42,12 @@ export default function ScamCheckPage() {
 
   function judge(text: string) {
     const next = classifyScam(text);
-    setStory(text);
     setResult(next);
     setSecondLook(null);
     setInterim("");
-    void speak(`${t(lang, VERDICT_KEY[next.verdict])}. ${next.reason}`, lang);
+    const verdict = t(lang, VERDICT_KEY[next.verdict]);
+    const reason = t(lang, next.code);
+    void speak(`${verdict}. ${reason}`, lang);
     void fetch("/api/scam", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -80,57 +80,82 @@ export default function ScamCheckPage() {
     });
     if (!active) {
       setSupported(false);
+      setShowType(true);
       return;
     }
     session.current = active;
     setListening(true);
   }
 
+  function changeLanguage(next: LangCode) {
+    setLang(next);
+    saveLanguage(next);
+  }
+
+  const familyText = result
+    ? `${t(lang, VERDICT_KEY[result.verdict])}. ${t(lang, result.code)}`
+    : "";
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-5 px-5 py-6">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <Link href="/" className="text-[18px] underline">
-            {t(lang, "home")}
-          </Link>
-          <h1 className="text-[28px] font-bold">{t(lang, "scamCheck")}</h1>
-        </div>
-        <LanguageChip
-          lang={lang}
-          onChange={(next) => {
-            setLang(next);
-            saveLanguage(next);
-          }}
-        />
-      </header>
-      <p className="text-[24px] leading-snug" aria-live="polite">
-        {t(lang, "scamPrompt")}
-      </p>
-      <p className="min-h-8 text-[20px]" aria-live="polite">
-        {interim || story}
-      </p>
-      <MicButton label={listening ? t(lang, "listening") : t(lang, "micCta")} listening={listening} onPress={begin} />
-      {!supported ? <p className="text-[20px]">{t(lang, "voiceBestInChrome")}</p> : null}
-      <TypeFallback
-        label={t(lang, "typeInstead")}
-        placeholder={t(lang, "typePlaceholder")}
-        sendLabel={t(lang, "send")}
-        onSubmit={judge}
-      />
+    <main className="pg-page">
+      <AppHeader lang={lang} onLanguage={changeLanguage} />
       {result ? (
-        <section className="rounded-3xl border-2 border-navy px-4 py-5" aria-live="polite">
-          <h2 className="text-[28px] font-bold">{t(lang, VERDICT_KEY[result.verdict])}</h2>
-          <p className="mt-2 text-[20px] leading-snug">{result.reason}</p>
-          {secondLook ? <p className="mt-2 text-[18px]">{secondLook}</p> : null}
-          <button
-            type="button"
-            className="mt-4 min-h-14 w-full rounded-2xl bg-navy text-[20px] font-semibold text-white"
-            onClick={() => void speak(`${t(lang, "callFamily")}. ${result.reason}`, lang)}
+        <section className={`pg-verdict pg-verdict-${result.verdict}`} aria-live="polite">
+          <h1 className="pg-h1">{t(lang, VERDICT_KEY[result.verdict])}</h1>
+          <p className="pg-lead">{t(lang, result.code)}</p>
+          {secondLook ? <p className="pg-note">{secondLook}</p> : null}
+          <a
+            className="pg-btn pg-btn-navy pg-btn-lg"
+            href={`https://wa.me/?text=${encodeURIComponent(familyText)}`}
+            target="_blank"
+            rel="noreferrer"
           >
             {t(lang, "callFamily")}
+          </a>
+          <button
+            type="button"
+            className="pg-btn pg-btn-line"
+            onClick={() => {
+              setResult(null);
+              setSecondLook(null);
+            }}
+          >
+            {t(lang, "checkAnother")}
           </button>
         </section>
-      ) : null}
+      ) : (
+        <>
+          <h1 className="pg-h1">{t(lang, "scamCheck")}</h1>
+          <p className="pg-lead" aria-live="polite">
+            {t(lang, "scamPrompt")}
+          </p>
+          {interim ? (
+            <p className="pg-interim pg-interim-on" aria-live="polite">
+              {interim}
+            </p>
+          ) : null}
+          <div className="pg-mic-row">
+            <MicButton
+              label={listening ? t(lang, "listening") : t(lang, "listenMic")}
+              listening={listening}
+              onPress={begin}
+            />
+          </div>
+          {!supported ? <p className="pg-note">{t(lang, "voiceBestInChrome")}</p> : null}
+          {showType || !supported ? (
+            <TypeFallback
+              label={t(lang, "typeInstead")}
+              placeholder={t(lang, "typePlaceholder")}
+              sendLabel={t(lang, "send")}
+              onSubmit={judge}
+            />
+          ) : (
+            <button type="button" className="pg-btn pg-btn-line" onClick={() => setShowType(true)}>
+              {t(lang, "typeInstead")}
+            </button>
+          )}
+        </>
+      )}
     </main>
   );
 }

@@ -27,7 +27,7 @@ export default function OfflineBanner() {
 
   if (online) return null;
   return (
-    <p role="status" className="bg-warn px-4 py-3 text-center text-[20px] font-semibold text-white">
+    <p role="status" className="pg-banner">
       {t(lang, "offlineBanner")}
     </p>
   );

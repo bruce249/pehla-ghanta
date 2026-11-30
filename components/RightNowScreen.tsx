@@ -5,6 +5,16 @@ import Timer from "@/components/Timer";
 import { t } from "@/lib/i18n";
 import type { Case } from "@/lib/types";
 
+const STEPS: Array<{
+  key: "block" | "otp" | "hang";
+  label: "blockNow" | "noOtp" | "hangRefund";
+  done: "didBlock" | "understood" | "cutCall";
+}> = [
+  { key: "block", label: "blockNow", done: "didBlock" },
+  { key: "otp", label: "noOtp", done: "understood" },
+  { key: "hang", label: "hangRefund", done: "cutCall" },
+];
+
 export default function RightNowScreen({
   data,
   onTick,
@@ -15,60 +25,48 @@ export default function RightNowScreen({
   onContinue: () => void;
 }) {
   const bank = bankByName(data.bankOrWallet);
-  const steps: Array<{ key: "block" | "otp" | "hang"; label: "blockNow" | "noOtp" | "hangRefund" }> = [
-    { key: "block", label: "blockNow" },
-    { key: "otp", label: "noOtp" },
-    { key: "hang", label: "hangRefund" },
-  ];
 
   return (
-    <section aria-live="polite" className="flex flex-col gap-4">
-      <h2 className="text-[28px] font-bold">{t(data.language, "rightNowTitle")}</h2>
+    <section aria-live="polite" className="pg-stack">
+      <h1 className="pg-h1">{t(data.language, "rightNowTitle")}</h1>
+      <p className="pg-lead">{t(data.language, "rightNowLead")}</p>
       <Timer debitTime={data.debitTime} createdAt={data.createdAt} lang={data.language} />
-      <div className="flex flex-col gap-3">
-        {steps.map((step) => {
+      <ol className="pg-steps">
+        {STEPS.map((step, index) => {
           const done = data.ui.rightNowTicks[step.key];
           return (
-            <button
-              key={step.key}
-              type="button"
-              aria-pressed={done}
-              onClick={() => onTick(step.key)}
-              className="min-h-14 rounded-2xl border-2 border-navy px-4 text-left text-[20px]"
-            >
-              <span className={done ? "text-done" : ""}>{done ? "✓ " : ""}</span>
-              {t(data.language, step.label)}
-            </button>
+            <li key={step.key} className={done ? "pg-step pg-step-done" : "pg-step"}>
+              <span className="pg-step-mark" aria-hidden="true">
+                {done ? "✓" : index + 1}
+              </span>
+              <div className="pg-step-body">
+                <p>{t(data.language, step.label)}</p>
+                {step.key === "block" && !done ? (
+                  bank?.phone ? (
+                    <a className="pg-btn pg-btn-navy" href={`tel:${bank.phone}`}>
+                      {t(data.language, "callBank")}
+                    </a>
+                  ) : (
+                    <>
+                      <p className="pg-step-help">{t(data.language, "blockFallback")}</p>
+                      {bank?.website ? (
+                        <a className="pg-btn pg-btn-line" href={bank.website} target="_blank" rel="noreferrer">
+                          {bank.name}: {t(data.language, "bankSite")}
+                        </a>
+                      ) : null}
+                    </>
+                  )
+                ) : null}
+                <button type="button" className="pg-btn pg-btn-line" aria-pressed={done} onClick={() => onTick(step.key)}>
+                  {done ? t(data.language, "iDidThis") : t(data.language, step.done)}
+                </button>
+              </div>
+            </li>
           );
         })}
-      </div>
-      <div className="rounded-2xl border border-navy/20 px-4 py-3 text-[20px] leading-snug">
-        {bank?.phone ? (
-          <a className="inline-flex min-h-14 items-center font-semibold underline" href={`tel:${bank.phone}`}>
-            {t(data.language, "blockNow")}
-          </a>
-        ) : (
-          <>
-            <p>{t(data.language, "blockFallback")}</p>
-            {bank?.website ? (
-              <a
-                className="mt-2 inline-flex min-h-14 items-center underline"
-                href={bank.website}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {bank.name}: {t(data.language, "bankSite")}
-              </a>
-            ) : null}
-          </>
-        )}
-      </div>
-      <button
-        type="button"
-        className="min-h-14 rounded-2xl bg-navy text-[22px] font-semibold text-white"
-        onClick={onContinue}
-      >
-        {t(data.language, "continueBtn")}
+      </ol>
+      <button type="button" className="pg-btn pg-btn-action pg-btn-lg" onClick={onContinue}>
+        {t(data.language, "nextCard")}
       </button>
     </section>
   );

@@ -4,8 +4,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Pehla Ghanta",
-  description: "Bolo, kya hua. Baaki hum likh denge.",
+  description: "पैसे कट गए? बोलिए। हम 1930 के लिए लिख देंगे।",
   manifest: "/manifest.json",
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
 };
 
 export default function RootLayout({
@@ -15,7 +16,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="hi">
-      <body className="min-h-screen bg-white text-navy antialiased">
+      <body>
         <OfflineBanner />
         {children}
       </body>

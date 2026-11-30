@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import AppHeader from "@/components/AppHeader";
 import { defaultLanguage, isLangCode, t } from "@/lib/i18n";
-import { deleteCase, loadCases, loadLanguage } from "@/lib/storage";
+import { deleteCase, loadCases, loadLanguage, saveLanguage } from "@/lib/storage";
 import type { Case, LangCode } from "@/lib/types";
 
 const STATUS = {
@@ -21,10 +22,11 @@ function money(amount?: number): string {
   }).format(amount);
 }
 
-function when(iso: string): string {
+function when(iso: string, lang: LangCode): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  const locale = lang === "hi" ? "hi-IN" : "en-IN";
+  return date.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
 }
 
 export default function CasesPage() {
@@ -38,6 +40,11 @@ export default function CasesPage() {
     setCases(loadCases());
   }, []);
 
+  function changeLanguage(next: LangCode) {
+    setLang(next);
+    saveLanguage(next);
+  }
+
   function remove(id: string) {
     deleteCase(id);
     setCases(loadCases());
@@ -45,48 +52,40 @@ export default function CasesPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-4 px-5 py-6">
-      <Link href="/" className="text-[18px] underline">
-        {t(lang, "home")}
-      </Link>
-      <h1 className="text-[28px] font-bold">{t(lang, "myCases")}</h1>
-      {cases.length === 0 ? <p className="text-[20px]">{t(lang, "noCases")}</p> : null}
-      <ul className="flex flex-col gap-3">
+    <main className="pg-page">
+      <AppHeader lang={lang} onLanguage={changeLanguage} />
+      <h1 className="pg-h1">{t(lang, "myCases")}</h1>
+      {cases.length === 0 ? (
+        <section className="pg-stack">
+          <p className="pg-lead">{t(lang, "noCases")}</p>
+          <Link href="/" className="pg-btn pg-btn-action pg-btn-lg">
+            {t(lang, "startOver")}
+          </Link>
+        </section>
+      ) : null}
+      <ul className="pg-case-list">
         {cases.map((item) => (
-          <li key={item.id} className="rounded-2xl border border-navy/20 p-4">
-            <p className="text-[18px] text-navy/70">{when(item.createdAt)}</p>
-            <p className="text-[24px] font-semibold">{money(item.amount) || t(lang, STATUS[item.status])}</p>
-            <p className="text-[18px]">{t(lang, STATUS[item.status])}</p>
-            <div className="mt-3 flex flex-wrap gap-3">
-              <Link
-                href={`/case/${item.id}`}
-                className="inline-flex min-h-14 items-center rounded-2xl bg-navy px-4 text-[18px] font-semibold text-white"
-              >
-                {t(lang, "openCase")}
-              </Link>
-              {pendingDelete === item.id ? (
-                <>
-                  <button
-                    type="button"
-                    className="min-h-14 rounded-2xl bg-action px-4 text-[18px] font-semibold text-white"
-                    onClick={() => remove(item.id)}
-                  >
-                    {t(lang, "confirmDelete")}
-                  </button>
-                  <button type="button" className="min-h-14 px-3 text-[18px] underline" onClick={() => setPendingDelete(null)}>
-                    {t(lang, "cancel")}
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  className="min-h-14 rounded-2xl border-2 border-navy px-4 text-[18px]"
-                  onClick={() => setPendingDelete(item.id)}
-                >
-                  {t(lang, "deleteCase")}
+          <li key={item.id} className="pg-case">
+            {money(item.amount) ? <p className="pg-case-amount">{money(item.amount)}</p> : null}
+            <p className="pg-case-time">{when(item.createdAt, lang)}</p>
+            <span className={`pg-pill pg-pill-${item.status}`}>{t(lang, STATUS[item.status])}</span>
+            <Link href={`/case/${item.id}`} className="pg-btn pg-btn-navy">
+              {t(lang, "openCase")}
+            </Link>
+            {pendingDelete === item.id ? (
+              <div className="pg-choice">
+                <button type="button" className="pg-btn pg-btn-action" onClick={() => remove(item.id)}>
+                  {t(lang, "confirmDelete")}
                 </button>
-              )}
-            </div>
+                <button type="button" className="pg-btn pg-btn-line" onClick={() => setPendingDelete(null)}>
+                  {t(lang, "cancel")}
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="pg-text-link pg-text-btn" onClick={() => setPendingDelete(item.id)}>
+                {t(lang, "deleteCase")}
+              </button>
+            )}
           </li>
         ))}
       </ul>

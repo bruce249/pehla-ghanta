@@ -5,14 +5,14 @@ Someone in India has just lost money to a phone or UPI scam. The first hour matt
 ## Quick start
 
 ```bash
-git clone <your-repo-url> pehla-ghanta
+git clone https://github.com/bruce249/pehla-ghanta.git
 cd pehla-ghanta
 docker compose up --build
 ```
 
 Open http://localhost:3000 in Chrome.
 
-The microphone works on `localhost` and on HTTPS. It does not work on a plain `http://<ip>` address. If the browser has no speech recognition, use **Type karein** or **Demo case dekhein**.
+The microphone works on `localhost` and on HTTPS. It does not work on a plain `http://<ip>` address. If the browser has no speech recognition, type instead, or press **▶ Watch a 1-minute example** (**▶ 1 मिनट का उदाहरण देखें**).
 
 ## Works without any API key
 
@@ -30,6 +30,8 @@ An optional key adds a second pass over the story (fraud type, bank, and time wo
 
 - Home in Hindi, English, Tamil, Bengali, or Marathi, with speech recognition also set for Telugu, Kannada, Malayalam, Gujarati, and Punjabi.
 - Tell the story by voice, or type it. A short or unclear story asks you to come closer and try again.
+- Facts appear on screen **while you are still speaking**: amount, bank, time, what happened. A red line appears the moment you say you shared a PIN or are still on the call.
+- Chrome writes Hindi speech in Devanagari ("एसबीआई से 49,999 कट गए"). The app reads it as spoken, in Devanagari, Hinglish, or English, plus key words in Tamil and Bengali script. Numbers said in groups ("98765 43210", "4123 5678 9012") are joined, not mistaken for amounts.
 - An 8-item checklist that fills itself in. The app asks for the next missing item only.
 - Numbers are read back in groups. "Haan" keeps them. "Nahi" asks again. "Pata nahi" skips a field and does not invent a value.
 - If the person is still on the call, the first line is to hang up. If they shared an OTP or PIN, or money is still leaving, the safety steps come first.
@@ -43,8 +45,8 @@ An optional key adds a second pass over the story (fraud type, bank, and time wo
 ## How to test in about a minute
 
 1. Open http://localhost:3000 in Chrome.
-2. Click **Demo case dekhein**. The app plays a Hindi story through the same pipeline and walks to the 1930 card and the documents. No microphone and no key.
-3. Or press the red button and say: `Mera 49,999 kat gaya, SBI KYC ke naam pe link bheja tha, das minute pehle`.
+2. Click **▶ 1 मिनट का उदाहरण देखें**. The example plays itself in about 70 seconds, with no microphone and no key. A Hindi story fills in word by word, the facts light up as they are heard, the safety steps come first because a PIN was shared, the app asks only for what is missing, reads numbers back, and ends at the 1930 card and the four documents. **⏸ रोकें** pauses it.
+3. Or press the red button and say, in Hindi: `मेरा 49,999 कट गया, एसबीआई केवाईसी के नाम पे लिंक भेजा था, दस मिनट पहले`.
 4. Answer the follow-up questions. When a number is read back, say haan or nahi. Say "pata nahi" to skip one.
 
 ## Architecture

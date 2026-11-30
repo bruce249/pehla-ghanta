@@ -2,6 +2,7 @@ import { extractRules, type RuleExtraction } from "./extract/rules";
 import { groupDigits, parseAmount, parseSpokenDigits } from "./extract/numbers";
 import { matchBank } from "../config/banks";
 import { isNo, isYes } from "./speech";
+import { hasDevanagari, plainName, romanize } from "./extract/romanize";
 import { redactSecrets } from "./storage";
 import type { Case, FieldStatus } from "./types";
 
@@ -18,15 +19,15 @@ export const CHECKLIST: Array<{ key: string; fields: string[] }> = [
 
 const QUESTION_KEY: Record<string, string> = {
   name: "qName",
-  callbackNumber: "qName",
+  callbackNumber: "qPhone",
   bankOrWallet: "qBank",
   amount: "qAmount",
   debitTime: "qTime",
   utr: "qUtr",
   moneyWentTo: "qWhere",
   howItHappened: "qHow",
-  blockedYet: "qSafety",
-  moreDebits: "qSafety",
+  blockedYet: "qBlocked",
+  moreDebits: "qMore",
 };
 
 export function questionKey(field: string): string {
@@ -45,9 +46,11 @@ export function isValidMobile(value: string): boolean {
 }
 
 function skipPhrase(text: string): boolean {
+  const raw = text.trim();
+  if (/^(पता नहीं|नहीं पता|मालूम नहीं|याद नहीं|छोड़ दें|छोड़ो)$/.test(raw)) return true;
   return /^(pata nahi|nahi pata|nahin pata|skip|malum nahi|maaloom nahi|dont know|don't know|yaad nahi|unknown|nahi malum)$/i.test(
-    text.trim(),
-  ) || /pata nahi|nahi pata|nahin pata/.test(text.toLowerCase());
+    raw,
+  ) || /pata nahi|nahi pata|nahin pata/.test(raw.toLowerCase());
 }
 
 function needsReadBack(field: string, value: string): boolean {
@@ -193,6 +196,9 @@ function answerFor(field: string, text: string, extracted: RuleExtraction): stri
     return amount ?? undefined;
   }
   if (field === "utr") {
+    // "UTR 4123 5678 9012" as recognition writes it.
+    const grouped = text.replace(/\D/g, "");
+    if (grouped.length === 12 && !/[a-z]{4}\d/i.test(text.replace(/\s/g, ""))) return grouped;
     const spoken = parseSpokenDigits(text);
     if (spoken) return spoken.toUpperCase();
     const compact = text.replace(/\s/g, "").toUpperCase();
@@ -347,14 +353,23 @@ export function applyUserText(c: Case, text: string, now = new Date()): Case {
   const next = clone(c);
   const clean = redactSecrets(text.trim());
   if (!clean) return next;
+  // Keep the words as spoken for the family to read; reason over a romanized copy.
   next.transcript.push({ role: "user", text: clean, at: now.toISOString() });
-  if (next.ui.readback) return applyReadback(next, clean, now);
-  if (next.ui.step === "listen") return applyListen(next, clean, now);
+  const said = romanize(clean);
+  const result = route(next, said, now);
+  // A name heard in Devanagari reads better as "Ramesh Kumar" than "Ramesh Kumaar".
+  if (hasDevanagari(clean) && result.name && result.name !== c.name) result.name = plainName(result.name);
+  return result;
+}
+
+function route(next: Case, said: string, now: Date): Case {
+  if (next.ui.readback) return applyReadback(next, said, now);
+  if (next.ui.step === "listen") return applyListen(next, said, now);
   if (next.ui.step === "questions" || next.ui.step === "card") {
     if (next.ui.step === "card") next.ui.step = "questions";
-    return applyQuestion(next, clean, now);
+    return applyQuestion(next, said, now);
   }
-  if (next.ui.step === "ack") return applyAck(next, clean);
+  if (next.ui.step === "ack") return applyAck(next, said);
   return next;
 }
 

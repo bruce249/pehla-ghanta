@@ -33,9 +33,14 @@ export function createCase(language: LangCode, demo = false): Case {
 }
 
 /** Strip secrets before they land in localStorage. */
+// Speech in hi-IN or ta-IN arrives in native script, sometimes with native digits.
+const NATIVE_SECRET =
+  /((?:ओटीपी|ओ\.?\s?टी\.?\s?पी|पिन|सीवीवी|पासवर्ड|ஓடிபி|பின்|ওটিপি|পিন)[^\d०-९]{0,16})([\d०-९]{3,8})/g;
+
 export function redactSecrets(text: string): string {
   return text
-    .replace(/(\botp\b\D{0,16})(\d{4,8})\b/gi, "$1[redacted]")
+    .replace(NATIVE_SECRET, "$1[redacted]")
+    .replace(/(\botp\b[^\d०-९]{0,16})([\d०-९]{4,8})(?![\d०-९])/gi, "$1[redacted]")
     .replace(/(\bpin\b\D{0,16})(\d{4,8})\b/gi, "$1[redacted]")
     .replace(/(\bcvv\b\D{0,16})(\d{3,4})\b/gi, "$1[redacted]")
     .replace(/(\bpassword\b\s*[:=]?\s*)(\S+)/gi, "$1[redacted]")

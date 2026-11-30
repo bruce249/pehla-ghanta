@@ -36,12 +36,16 @@ type UiLang = (typeof UI_LANGS)[number];
 
 export type MessageKey =
   | "tagline"
+  | "homeTitle"
+  | "homeLead"
   | "micCta"
   | "scamCheck"
   | "myCases"
   | "tryDemo"
   | "footer"
   | "listenPrompt"
+  | "listenMic"
+  | "speakNow"
   | "done"
   | "listening"
   | "typeInstead"
@@ -54,39 +58,67 @@ export type MessageKey =
   | "micDenied"
   | "offlineExtract"
   | "call1930"
+  | "cardLead"
   | "readForMe"
   | "share"
   | "copy"
   | "copied"
   | "ackPrompt"
   | "ackSaved"
+  | "ackSkip"
+  | "afterCallBtn"
   | "notFiledYet"
   | "rightNowTitle"
+  | "rightNowLead"
   | "blockNow"
   | "blockFallback"
   | "bankSite"
+  | "callBank"
   | "noOtp"
   | "hangRefund"
   | "hangUpNow"
   | "iHungUp"
+  | "didBlock"
+  | "understood"
+  | "cutCall"
   | "iDidThis"
   | "continueBtn"
+  | "nextCard"
   | "callFamily"
   | "scamLikely"
   | "scamMaybe"
   | "scamUnsure"
+  | "scamReasonDigital"
+  | "scamReasonOtp"
+  | "scamReasonKyc"
+  | "scamReasonMistake"
+  | "scamReasonPrize"
+  | "scamReasonJob"
+  | "scamReasonTrading"
+  | "scamReasonMaybe"
+  | "scamReasonEmpty"
+  | "scamReasonUnsure"
   | "edit"
   | "skip"
+  | "yesBtn"
+  | "noBtn"
+  | "yesShort"
+  | "noShort"
   | "sahiHai"
   | "invalidNumber"
   | "minutesSince"
+  | "progress"
+  | "savedTitle"
   | "qName"
+  | "qPhone"
   | "qBank"
   | "qAmount"
   | "qTime"
   | "qUtr"
   | "qWhere"
   | "qHow"
+  | "qBlocked"
+  | "qMore"
   | "qSafety"
   | "checkName"
   | "checkBank"
@@ -97,6 +129,9 @@ export type MessageKey =
   | "checkHow"
   | "checkSafety"
   | "documents"
+  | "docsLead"
+  | "showDoc"
+  | "hideDoc"
   | "downloadTxt"
   | "deleteCase"
   | "confirmDelete"
@@ -108,6 +143,7 @@ export type MessageKey =
   | "back"
   | "chooseLanguage"
   | "scamPrompt"
+  | "checkAnother"
   | "amountLabel"
   | "bankLabel"
   | "timeLabel"
@@ -124,175 +160,291 @@ export type MessageKey =
   | "docEmail"
   | "docEvidence"
   | "home"
-  | "openCase";
+  | "openCase"
+  | "startOver"
+  | "missingCase"
+  | "demoNote"
+  | "demoNext"
+  | "demoWait"
+  | "howKyc"
+  | "howArrest"
+  | "howOtp"
+  | "howLink"
+  | "howRemote"
+  | "howJob"
+  | "howInvest"
+  | "howWrong"
+  | "howLottery"
+  | "howPower"
+  | "howOther"
+  | "heardSoFar"
+  | "minsAgo"
+  | "secretAlert"
+  | "demoPause"
+  | "demoPlay"
+  | "demoDone";
 
-const STRINGS: Record<UiLang, Record<MessageKey, string>> = {
+const STRINGS: Record<UiLang, Partial<Record<MessageKey, string>>> = {
   hi: {
-    tagline: "Bolo, kya hua. Baaki hum likh denge.",
-    micCta: "Paise gaye? Boliye",
-    scamCheck: "Kya ye scam hai?",
-    myCases: "Mere cases",
-    tryDemo: "Demo case dekhein",
-    footer: "Yeh sarkari seva nahi hai. 1930 par bhi zaroor call karein.",
-    listenPrompt: "Ghabraiye mat. Jo hua, apne shabdon mein bataiye.",
-    done: "Bas",
-    listening: "Sun rahe hain",
-    typeInstead: "Type karein",
-    typePlaceholder: "Yahan likhiye",
-    send: "Bhejein",
-    repeatCloser: "Thoda paas aakar dobara boliye",
-    offlineBanner: "Internet nahi hai. Aap likh kar bata sakte hain.",
-    offlineSpeech: "Internet ke bina awaaz nahi chalegi. Likh kar bataiye.",
-    voiceBestInChrome: "Awaaz Chrome mein sabse sahi chalti hai.",
-    micDenied: "Mic band hai. Chrome mein lock par click karke microphone allow karein.",
-    offlineExtract: "AI key nahi hai, offline extraction chal raha hai.",
-    call1930: "1930 par call karein",
-    readForMe: "Mere liye boliye",
-    share: "Share",
-    copy: "Copy",
-    copied: "Copy ho gaya",
-    ackPrompt: "Acknowledgement number boliye",
-    ackSaved: "Number save ho gaya. Case report ho chuka hai.",
-    notFiledYet: "Jab tak acknowledgement number nahi milta, complaint filed nahi maani jayegi.",
-    rightNowTitle: "Abhi yeh karein",
-    blockNow: "UPI ya card abhi block karein",
-    blockFallback: "Card ya passbook ke peeche likha number call karein.",
-    bankSite: "Bank ki website",
-    noOtp: "Kisi ko OTP ya PIN mat batayein, aur koi app mat lagwayein.",
-    hangRefund: "Jo refund ka waada kare, phone kaat dijiye. Yeh doosra scam hai.",
-    hangUpNow: "Phone kaat dijiye",
-    iHungUp: "Maine phone kaat diya",
-    iDidThis: "Ho gaya",
-    continueBtn: "Aage badhein",
-    callFamily: "Parivar ko call karein",
-    scamLikely: "Lagta hai scam hai",
-    scamMaybe: "Shayad theek hai, phir bhi dhyan rakhein",
-    scamUnsure: "Pakka nahi",
-    edit: "Badlein",
-    skip: "Pata nahi",
-    sahiHai: "sahi hai?",
-    invalidNumber: "Yeh number sahi nahi lagta. Ek baar aur boliye.",
-    minutesSince: "Debit ke {n} minute",
-    qName: "Aapka naam aur ek safe phone number batayiye.",
-    qBank: "Paise kis bank ya app se gaye?",
-    qAmount: "Kitne rupaye kate?",
-    qTime: "Paisa kis samay kata?",
-    qUtr: "Bank SMS mein 12 ankhon ka number kya hai?",
-    qWhere: "Paise kahan gaye? UPI ID ya account number.",
-    qHow: "Ek line mein batayiye, hua kya.",
-    qSafety: "Kya UPI ya card block ho gaya? Aur paisa kat to nahi raha?",
-    checkName: "Naam aur phone number",
-    checkBank: "Bank ya wallet",
-    checkAmount: "Rashi",
-    checkTime: "Tarikh aur samay",
-    checkUtr: "SMS ka 12 ankon ka number",
-    checkWhere: "Paise kahan gaye",
-    checkHow: "Hua kaise",
-    checkSafety: "Block kiya, aur kat raha hai?",
-    documents: "Kagaz",
-    downloadTxt: "txt mein download",
-    deleteCase: "Mita dein",
-    confirmDelete: "Pakka is case ko mita dein?",
-    cancel: "Rehne dein",
-    statusDraft: "Draft",
-    statusReady: "Taiyar",
-    statusReported: "Report ho chuka",
-    noCases: "Abhi koi case nahi.",
-    back: "Wapas",
-    chooseLanguage: "Bhasha badlein",
-    scamPrompt: "Call ya message kya tha? Bataiye.",
-    amountLabel: "Rashi",
-    bankLabel: "Bank",
-    timeLabel: "Samay",
-    whereLabel: "Kahan gaye",
-    howLabel: "Kya hua",
-    nameLabel: "Naam",
-    phoneLabel: "Phone number",
-    ackLabel: "Acknowledgement number",
-    blockedLabel: "Block ho gaya",
-    moreDebitsLabel: "Aur paisa kat raha hai",
-    scammerLabel: "Unka number",
-    docComplaint: "cybercrime.gov.in ke liye likha hua",
-    docStatement: "Samay ke hisaab se bayan",
-    docEmail: "Bank ko email",
-    docEvidence: "Saboot ki list",
-    home: "Home",
-    openCase: "Kholen",
+    tagline: "बोलिए, क्या हुआ। बाकी हम लिख देंगे।",
+    homeTitle: "पैसे कट गए?",
+    homeLead: "घबराइए मत। बोलिए। हम 1930 के लिए लिख देंगे।",
+    micCta: "पैसे गए? बोलिए",
+    scamCheck: "क्या यह स्कैम है?",
+    myCases: "मेरी शिकायतें",
+    tryDemo: "1 मिनट का उदाहरण देखें",
+    footer: "यह सरकारी सेवा नहीं है। 1930 पर भी कॉल करें।",
+    listenPrompt: "घबराइए मत। जो हुआ, अपने शब्दों में बताइए।",
+    listenMic: "बोलना शुरू करें",
+    speakNow: "जवाब बोलिए",
+    done: "बस",
+    listening: "सुन रहे हैं",
+    typeInstead: "बोल नहीं पा रहे? लिखिए",
+    typePlaceholder: "यहाँ लिखिए",
+    send: "आगे बढ़ें",
+    repeatCloser: "थोड़ा पास आकर दोबारा बोलिए।",
+    offlineBanner: "इंटरनेट नहीं है। आप लिखकर बता सकते हैं।",
+    offlineSpeech: "इंटरनेट के बिना आवाज़ नहीं चलेगी। लिखकर बताइए।",
+    voiceBestInChrome: "आवाज़ Chrome में सबसे सही चलती है।",
+    micDenied: "माइक बंद है। Chrome में लॉक पर क्लिक करके माइक्रोफ़ोन चालू करें।",
+    offlineExtract: "AI key नहीं है, ऑफलाइन लिखा जा रहा है।",
+    call1930: "1930 पर कॉल करें",
+    cardLead: "ये बातें धीरे पढ़कर सुनाइए।",
+    readForMe: "मेरे लिए बोलिए",
+    share: "शेयर",
+    copy: "कॉपी",
+    copied: "कॉपी हो गया",
+    ackPrompt: "1930 ने जो नंबर दिया, वह बोलिए।",
+    ackSaved: "नंबर सेव हो गया। शिकायत बता दी गई है।",
+    ackSkip: "अभी नंबर नहीं मिला",
+    afterCallBtn: "कॉल हो गई? नंबर लिखिए",
+    notFiledYet: "जब तक यह नंबर न मिले, शिकायत दर्ज नहीं मानी जाएगी।",
+    rightNowTitle: "अभी यह करें",
+    rightNowLead: "1930 पर कॉल से पहले ये तीन काम करें।",
+    blockNow: "UPI या कार्ड अभी बंद करें",
+    blockFallback: "कार्ड या पासबुक के पीछे लिखा नंबर कॉल करें।",
+    bankSite: "बैंक की वेबसाइट",
+    callBank: "बैंक को कॉल करें",
+    noOtp: "किसी को OTP या PIN मत बताइए। कोई ऐप मत लगवाइए।",
+    hangRefund: "जो रिफंड का वादा करे, कॉल काट दीजिए। यह दूसरा स्कैम है।",
+    hangUpNow: "फ़ोन काट दीजिए",
+    iHungUp: "मैंने फ़ोन काट दिया",
+    didBlock: "मैंने बंद कर दिया",
+    understood: "समझ गया",
+    cutCall: "कॉल काट दिया",
+    iDidThis: "हो गया",
+    continueBtn: "आगे बढ़ें",
+    nextCard: "1930 का कार्ड देखें",
+    callFamily: "परिवार को बताइए",
+    scamLikely: "लगता है स्कैम है",
+    scamMaybe: "शायद ठीक है, फिर भी ध्यान रखें",
+    scamUnsure: "पक्का नहीं",
+    scamReasonDigital: "पुलिस, कोर्ट या एजेंसी के नाम पर पैसे माँगना, या वीडियो कॉल पर रोकना, स्कैम है।",
+    scamReasonOtp: "कोई असली अधिकारी OTP, PIN, CVV या स्क्रीन शेयर नहीं माँगता।",
+    scamReasonKyc: "लिंक के साथ KYC खत्म होने की धमकी स्कैम है। बैंक ऐसे खाता नहीं बंद करते।",
+    scamReasonMistake: "अजनबी कहे कि पैसे गलती से आ गए और वापस भेजो, तो यह स्कैम है।",
+    scamReasonPrize: "इनाम से पहले फीस माँगे, तो यह स्कैम है।",
+    scamReasonJob: "लाइक या रिव्यू का काम देकर फिर पैसे माँगना स्कैम है।",
+    scamReasonTrading: "पक्का मुनाफा बताने वाला ग्रुप स्कैम है।",
+    scamReasonMaybe: "हो सकता है ठीक हो। पैसे भेजने, कोड बताने या ऐप लगाने से पहले घर वालों से पूछिए।",
+    scamReasonEmpty: "कॉल या मैसेज के बारे में थोड़ा और बताइए।",
+    scamReasonUnsure: "इससे पक्का नहीं हुआ। भरोसे वाले व्यक्ति की हाँ के बिना पैसे मत भेजिए।",
+    edit: "बदलें",
+    skip: "पता नहीं",
+    yesBtn: "हाँ, सही है",
+    noBtn: "नहीं, फिर से",
+    yesShort: "हाँ",
+    noShort: "नहीं",
+    sahiHai: "क्या यह सही है?",
+    invalidNumber: "यह नंबर सही नहीं लगता। एक बार और बोलिए।",
+    minutesSince: "पैसे कटे {n} मिनट हुए",
+    progress: "{done} हो गए, {total} में से",
+    savedTitle: "जो लिख लिया",
+    qName: "आपका नाम बताइए।",
+    qPhone: "एक फ़ोन नंबर बताइए, जिस पर आप कॉल उठा सकें।",
+    qBank: "पैसे किस बैंक या ऐप से गए?",
+    qAmount: "कितने रुपये कटे?",
+    qTime: "पैसे किस समय कटे?",
+    qUtr: "बैंक के मैसेज में 12 अंकों का नंबर क्या है?",
+    qWhere: "पैसे कहाँ गए? UPI आईडी या खाता नंबर।",
+    qHow: "एक लाइन में बताइए, हुआ क्या।",
+    qBlocked: "क्या UPI या कार्ड बंद हो गया?",
+    qMore: "क्या अभी भी पैसे कट रहे हैं?",
+    qSafety: "क्या UPI या कार्ड बंद हो गया? और पैसे कट तो नहीं रहे?",
+    checkName: "नाम और फ़ोन नंबर",
+    checkBank: "बैंक या ऐप",
+    checkAmount: "रकम",
+    checkTime: "तारीख और समय",
+    checkUtr: "मैसेज का 12 अंकों का नंबर",
+    checkWhere: "पैसे कहाँ गए",
+    checkHow: "हुआ क्या",
+    checkSafety: "बंद किया? और कट रहा है?",
+    documents: "कागज तैयार हैं",
+    docsLead: "ये अंग्रेज़ी में हैं, ताकि वेबसाइट और बैंक पढ़ सकें।",
+    showDoc: "पढ़ें",
+    hideDoc: "छुपाएँ",
+    downloadTxt: "सभी डाउनलोड करें",
+    deleteCase: "मिटा दें",
+    confirmDelete: "हाँ, मिटा दें",
+    cancel: "रहने दें",
+    statusDraft: "अधूरी",
+    statusReady: "1930 के लिए तैयार",
+    statusReported: "बता दी गई",
+    noCases: "अभी कोई शिकायत नहीं।",
+    back: "वापस",
+    chooseLanguage: "भाषा बदलें",
+    scamPrompt: "कॉल या मैसेज में क्या कहा? बोलिए।",
+    checkAnother: "एक और देखें",
+    amountLabel: "रकम",
+    bankLabel: "बैंक",
+    timeLabel: "समय",
+    whereLabel: "कहाँ गए",
+    howLabel: "क्या हुआ",
+    nameLabel: "नाम",
+    phoneLabel: "फ़ोन नंबर",
+    ackLabel: "1930 वाला नंबर",
+    blockedLabel: "बंद हो गया",
+    moreDebitsLabel: "और पैसे कट रहे हैं",
+    scammerLabel: "उनका नंबर",
+    docComplaint: "cybercrime.gov.in के लिए लिखा हुआ",
+    docStatement: "समय के हिसाब से बयान",
+    docEmail: "बैंक को ईमेल",
+    docEvidence: "सबूत की सूची",
+    home: "वापस",
+    openCase: "जारी रखें",
+    startOver: "शुरू करें",
+    missingCase: "यह शिकायत इस फ़ोन पर नहीं है।",
+    demoNote: "यह उदाहरण है। असली शिकायत नहीं।",
+    demoNext: "उदाहरण में आगे बढ़ें",
+    demoWait: "उदाहरण की बात लिखी जा रही है।",
+    howKyc: "KYC के नाम पर लिंक आया",
+    howArrest: "वीडियो कॉल पर पैसे माँगे",
+    howOtp: "OTP या PIN माँगा गया",
+    howLink: "लिंक खुलते ही पैसे निकल गए",
+    howRemote: "स्क्रीन शेयर वाला ऐप लगवाया",
+    howJob: "लाइक या रिव्यू के काम के नाम पर पैसे माँगे",
+    howInvest: "ज्यादा मुनाफे का वादा करके पैसे लिए",
+    howWrong: "गलती से पैसे भेजने को कहा",
+    howLottery: "इनाम के लिए पहले पैसे माँगे",
+    howPower: "बिजली बिल के नाम पर पैसे माँगे",
+    howOther: "संदिग्ध कॉल या मैसेज के बाद पैसे कटे",
+    heardSoFar: "अब तक समझा",
+    minsAgo: "{n} मिनट पहले",
+    secretAlert: "PIN या OTP बताया। पहले खाता बंद कराएँ।",
+    demoPause: "रोकें",
+    demoPlay: "चलाएँ",
+    demoDone: "उदाहरण पूरा हुआ। यही काग़ज़ असली शिकायत में बनते हैं।",
   },
   en: {
     tagline: "Tell us what happened. We will write the rest.",
+    homeTitle: "Money gone?",
+    homeLead: "Do not panic. Speak. We will write it for 1930.",
     micCta: "Lost money? Tell us",
     scamCheck: "Is this a scam?",
-    myCases: "My cases",
-    tryDemo: "Try a demo case",
+    myCases: "My reports",
+    tryDemo: "Watch a 1-minute example",
     footer: "Not a government service. Always also call 1930.",
     listenPrompt: "Do not panic. Tell us what happened, in your own words.",
+    listenMic: "Start speaking",
+    speakNow: "Say your answer",
     done: "Done",
     listening: "Listening",
-    typeInstead: "Type it",
+    typeInstead: "Cannot speak? Type it",
     typePlaceholder: "Type here",
-    send: "Send",
-    repeatCloser: "Come a little closer and say it again",
+    send: "Continue",
+    repeatCloser: "Come a little closer and say it again.",
     offlineBanner: "You are offline. You can still type what happened.",
     offlineSpeech: "Voice needs internet. Please type instead.",
     voiceBestInChrome: "Voice works best in Chrome.",
     micDenied: "Mic is blocked. In Chrome, click the lock and allow the microphone.",
     offlineExtract: "AI key not set, using offline extraction",
     call1930: "Call 1930",
+    cardLead: "Read these facts slowly.",
     readForMe: "Read it for me",
     share: "Share",
     copy: "Copy",
     copied: "Copied",
-    ackPrompt: "Say the acknowledgement number",
-    ackSaved: "Number saved. This case is marked reported.",
-    notFiledYet: "A complaint is not filed until you have an acknowledgement number.",
+    ackPrompt: "Say the number 1930 gave you.",
+    ackSaved: "Number saved. This report is marked as told to 1930.",
+    ackSkip: "I do not have the number yet",
+    afterCallBtn: "Call done? Enter the number",
+    notFiledYet: "A complaint is not filed until you have that number.",
     rightNowTitle: "Do this now",
+    rightNowLead: "Do these three things before you call 1930.",
     blockNow: "Block UPI or your card now",
     blockFallback: "Call the number on the back of your card or passbook.",
     bankSite: "Bank website",
+    callBank: "Call the bank",
     noOtp: "Share no OTP or PIN with anyone, and install no app anyone asks for.",
     hangRefund: "Hang up on anyone offering a refund. That is a second scam.",
     hangUpNow: "Hang up the phone",
     iHungUp: "I hung up",
+    didBlock: "I blocked it",
+    understood: "I understand",
+    cutCall: "I hung up",
     iDidThis: "Done",
     continueBtn: "Continue",
-    callFamily: "Call family",
+    nextCard: "See the 1930 card",
+    callFamily: "Tell your family",
     scamLikely: "This looks like a scam",
     scamMaybe: "Maybe fine, but stay careful",
     scamUnsure: "Not sure",
+    scamReasonDigital: "A police, court or agency call that asks for money, or keeps you on a video call, is a scam.",
+    scamReasonOtp: "Nobody official will ask for an OTP, PIN, CVV, or a screen-share app.",
+    scamReasonKyc: "A KYC expiry threat with a link is a scam. Banks do not close accounts that way.",
+    scamReasonMistake: "A stranger who says money arrived by mistake, and asks you to send it back, is a scam.",
+    scamReasonPrize: "A prize that asks for a fee first is a scam.",
+    scamReasonJob: "A job that pays you to like or review, then asks you to pay, is a scam.",
+    scamReasonTrading: "A group promising a sure profit is a scam.",
+    scamReasonMaybe: "This may be fine. Ask family before you pay, share a code, or install an app.",
+    scamReasonEmpty: "Say a little more about the call or message.",
+    scamReasonUnsure: "This is not clear. Do not send money until someone you trust agrees.",
     edit: "Edit",
     skip: "I do not know",
-    sahiHai: "is that right?",
+    yesBtn: "Yes, that is right",
+    noBtn: "No, say it again",
+    yesShort: "Yes",
+    noShort: "No",
+    sahiHai: "Is that right?",
     invalidNumber: "That number does not look right. Please say it once more.",
-    minutesSince: "{n} minutes since the debit",
-    qName: "Tell us your name and a safe phone number.",
+    minutesSince: "{n} minutes since the money left",
+    progress: "{done} of {total} done",
+    savedTitle: "What we wrote down",
+    qName: "What is your name?",
+    qPhone: "Give a phone number you can answer.",
     qBank: "Which bank or app did the money leave?",
     qAmount: "How many rupees were taken?",
-    qTime: "When was the money taken?",
+    qTime: "What time did the money leave?",
     qUtr: "What is the 12 digit number in your bank SMS?",
     qWhere: "Where did the money go? A UPI id or account number.",
     qHow: "In one line, what happened?",
+    qBlocked: "Is UPI or the card blocked?",
+    qMore: "Is money still leaving?",
     qSafety: "Is UPI or the card blocked, and is money still leaving?",
     checkName: "Name and phone number",
-    checkBank: "Bank or wallet",
+    checkBank: "Bank or app",
     checkAmount: "Amount",
     checkTime: "Date and time",
     checkUtr: "12 digit number in the SMS",
     checkWhere: "Where the money went",
     checkHow: "What happened",
-    checkSafety: "Blocked, and still being debited?",
-    documents: "Documents",
-    downloadTxt: "Download as txt",
+    checkSafety: "Blocked, and still leaving?",
+    documents: "Your papers are ready",
+    docsLead: "These are in English so the website and the bank can read them.",
+    showDoc: "Read",
+    hideDoc: "Hide",
+    downloadTxt: "Download all",
     deleteCase: "Delete",
-    confirmDelete: "Delete this case?",
+    confirmDelete: "Yes, delete",
     cancel: "Keep it",
-    statusDraft: "Draft",
-    statusReady: "Ready",
-    statusReported: "Reported",
-    noCases: "No cases yet.",
+    statusDraft: "Not finished",
+    statusReady: "Ready for 1930",
+    statusReported: "Told to 1930",
+    noCases: "No reports yet.",
     back: "Back",
     chooseLanguage: "Change language",
-    scamPrompt: "What did the call or message say?",
+    scamPrompt: "What did the call or message say? Tell us.",
+    checkAnother: "Check another",
     amountLabel: "Amount",
     bankLabel: "Bank",
     timeLabel: "Time",
@@ -300,7 +452,7 @@ const STRINGS: Record<UiLang, Record<MessageKey, string>> = {
     howLabel: "What happened",
     nameLabel: "Name",
     phoneLabel: "Phone number",
-    ackLabel: "Acknowledgement number",
+    ackLabel: "1930 number",
     blockedLabel: "Blocked",
     moreDebitsLabel: "Money still leaving",
     scammerLabel: "Their number",
@@ -308,8 +460,30 @@ const STRINGS: Record<UiLang, Record<MessageKey, string>> = {
     docStatement: "Statement in time order",
     docEmail: "Email to the bank",
     docEvidence: "Evidence list",
-    home: "Home",
-    openCase: "Open",
+    home: "Back",
+    openCase: "Continue",
+    startOver: "Start",
+    missingCase: "This report is not on this phone.",
+    demoNote: "This is an example. Not a real report.",
+    demoNext: "Next in the example",
+    demoWait: "Writing the example now.",
+    howKyc: "A KYC link asked for the money",
+    howArrest: "A video call demanded money",
+    howOtp: "They asked for an OTP or PIN",
+    howLink: "Money left after a link was opened",
+    howRemote: "A screen-share app was installed",
+    howJob: "A like or review job asked for money",
+    howInvest: "A sure-profit pitch took the money",
+    howWrong: "Someone asked for a mistaken transfer back",
+    howLottery: "A prize asked for a fee first",
+    howPower: "An electricity-bill message asked for money",
+    howOther: "Money left after a suspicious call or message",
+    heardSoFar: "Understood so far",
+    minsAgo: "{n} min ago",
+    secretAlert: "PIN or OTP shared. Block the account first.",
+    demoPause: "Pause",
+    demoPlay: "Play",
+    demoDone: "Example finished. A real report makes these same papers.",
   },
   ta: {
     tagline: "Enna nadanthudhu sollunga. Micham naanga ezhuthu vidrom.",
@@ -593,10 +767,12 @@ export function isLangCode(value: string): value is LangCode {
   return (LANG_CODES as readonly string[]).includes(value);
 }
 
+const INDIAN_DEFAULTS = new Set<LangCode>(["hi", "ta", "te", "bn", "mr", "kn", "ml", "gu", "pa"]);
+
 export function defaultLanguage(): LangCode {
   if (typeof navigator === "undefined") return "hi";
   const code = navigator.language.slice(0, 2).toLowerCase();
-  if (isLangCode(code)) return code;
+  if (isLangCode(code) && INDIAN_DEFAULTS.has(code)) return code;
   return "hi";
 }
 
@@ -604,7 +780,28 @@ export function t(lang: LangCode, key: MessageKey): string {
   const table: UiLang = (UI_LANGS as readonly string[]).includes(lang)
     ? (lang as UiLang)
     : "en";
-  return STRINGS[table][key];
+  return STRINGS[table][key] || STRINGS.en[key] || STRINGS.hi[key] || key;
+}
+
+const HOW_KEYS: Record<string, MessageKey> = {
+  KYC_UPDATE: "howKyc",
+  DIGITAL_ARREST: "howArrest",
+  OTP_SHARED: "howOtp",
+  PHISHING_LINK: "howLink",
+  REMOTE_ACCESS: "howRemote",
+  JOB_TASK: "howJob",
+  INVESTMENT: "howInvest",
+  WRONG_TRANSFER: "howWrong",
+  LOTTERY: "howLottery",
+  ELECTRICITY_BILL: "howPower",
+  SEXTORTION: "howOther",
+  OTHER: "howOther",
+};
+
+export function plainHow(lang: LangCode, fraudType: string | undefined, english: string | undefined): string {
+  if (lang === "en") return english || "";
+  if (fraudType && HOW_KEYS[fraudType]) return t(lang, HOW_KEYS[fraudType]);
+  return english || "";
 }
 
 export function fill(template: string, values: Record<string, string | number>): string {

@@ -21,6 +21,14 @@ const YES_WORDS = new Set([
   "theek hai",
   "sahi hai",
   "haan ji",
+  "हाँ",
+  "हां",
+  "जी",
+  "सही",
+  "ठीक",
+  "ठीक है",
+  "सही है",
+  "हाँ जी",
 ]);
 
 const NO_WORDS = new Set([
@@ -36,6 +44,10 @@ const NO_WORDS = new Set([
   "illa",
   "naa",
   "galat hai",
+  "नहीं",
+  "नही",
+  "ना",
+  "गलत",
 ]);
 
 const LANGUAGE_NAMES: Record<string, LangCode> = {
@@ -138,7 +150,13 @@ export function polarity(text: string): "yes" | "no" | null {
   if (YES_WORDS.has(norm)) return "yes";
   if (NO_WORDS.has(norm)) return "no";
   const tokens = norm.split(" ");
-  if (tokens.includes("pata") || tokens.includes("malum") || tokens.includes("maaloom")) {
+  if (
+    tokens.includes("pata") ||
+    tokens.includes("malum") ||
+    tokens.includes("maaloom") ||
+    tokens.includes("पता") ||
+    norm.includes("पता नहीं")
+  ) {
     return null;
   }
   if (tokens.every((token) => YES_WORDS.has(token))) return "yes";
@@ -299,7 +317,8 @@ export function listen(
       finalText = `${finalText} ${spoken}`.trim();
       handlers.onFinal(finalText);
     }
-    handlers.onInterim((interim || finalText).trim());
+    // Show everything heard so far, not only the words still being guessed.
+    handlers.onInterim(`${finalText} ${interim}`.trim());
     armSilence();
   };
 

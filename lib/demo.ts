@@ -1,20 +1,26 @@
 import { acknowledgeHangup, applyUserText, finishRightNow, nextAction } from "./flow";
 import type { Case } from "./types";
 
+/**
+ * Written the way Chrome's hi-IN recognition returns it: Devanagari words,
+ * Latin digits. The story leaves out the name, phone, UTR and payee on
+ * purpose, so the demo shows the app asking only for what is missing.
+ * It mentions a PIN, so the safety steps come first.
+ */
 export const DEMO_STORY =
-  "Mera naam Ramesh Kumar hai. Mera number 9876543210 hai. SBI se 49999 rupaye kat gaye das minute pehle. UTR 412356789012 hai. Paise shop@ybl ko bheje. KYC ke naam pe link bheja tha. UPI block kar diya. Aur paisa nahi kat raha.";
+  "मेरे एसबीआई खाते से 49,999 रुपये कट गए, दस मिनट पहले। फोन आया था कि केवाईसी बंद हो जाएगी, लिंक भेजा, मैंने उसमें पिन डाल दिया।";
 
 const ANSWERS: Record<string, string> = {
-  name: "Ramesh Kumar",
-  callbackNumber: "9876543210",
-  bankOrWallet: "SBI",
-  amount: "49999",
-  debitTime: "das minute pehle",
-  utr: "412356789012",
-  moneyWentTo: "shop@ybl",
-  howItHappened: "Bank wale ne KYC link bheja",
-  blockedYet: "UPI block kar diya aur paisa nahi kat raha",
-  moreDebits: "aur paisa nahi kat raha",
+  name: "मेरा नाम रमेश कुमार है",
+  callbackNumber: "मेरा नंबर 98765 43210 है",
+  bankOrWallet: "एसबीआई",
+  amount: "49,999",
+  debitTime: "दस मिनट पहले",
+  utr: "यूटीआर 4123 5678 9012",
+  moneyWentTo: "shop@ybl को गए",
+  howItHappened: "केवाईसी के नाम पर लिंक आया",
+  blockedYet: "हाँ, यूपीआई ब्लॉक कर दिया",
+  moreDebits: "नहीं",
 };
 
 export type DemoMove =
@@ -30,7 +36,7 @@ export function nextDemoMove(data: Case): DemoMove | null {
   if (data.ui.step === "rightNow") return { type: "rightNow" };
   if (data.ui.step === "card") return { type: "toAck" };
   if (data.ui.readback) return { type: "say", text: "haan" };
-  if (data.ui.step === "ack") return { type: "say", text: "193045678901" };
+  if (data.ui.step === "ack") return { type: "say", text: "1930 4567 8901" };
   if (data.ui.step === "questions") {
     const action = nextAction(data);
     if (action.type === "readback") return { type: "say", text: "haan" };

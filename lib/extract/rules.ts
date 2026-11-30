@@ -2,6 +2,7 @@ import { matchBank } from "../../config/banks";
 import { detectLanguageSwitch } from "../speech";
 import type { Case, FieldStatus, FraudType, Txn } from "../types";
 import { normalizeDigits, parseAmount, parseSpokenDigits } from "./numbers";
+import { plainName, romanize } from "./romanize";
 
 export interface RuleExtraction {
   fields: Partial<Case>;
@@ -38,7 +39,10 @@ function titleName(value: string): string {
 }
 
 function findNumerals(text: string): number[] {
-  const prepared = normalizeDigits(text)
+  // Join "98765 43210" and "4123 5678 9012" first so phone numbers and
+  // UTRs said in groups are not mistaken for amounts.
+  const prepared = joinSpokenGroups(normalizeDigits(text))
+    .replace(/(?<![\d,])(\d{4})\s(\d{4})\s(\d{4})(?![\d,])/g, "$1$2$3")
     .toLowerCase()
     .replace(/(\d{1,3}(?:,\d{2,3})+)/g, (group) => group.replace(/,/g, ""))
     .replace(/\b\d{1,2}:\d{2}\b/g, " ")
@@ -229,7 +233,8 @@ function findUtr(text: string): string | undefined {
   if (neft && /\bNEFT\b|\bRTGS\b|\bIMPS\b/.test(upper)) return neft[0];
   const rtgs = upper.match(/\b[A-Z0-9]{22}\b/);
   if (rtgs && /\bRTGS\b/.test(upper)) return rtgs[0];
-  const digits = normalizeDigits(text);
+  // "4123 5678 9012" is how recognition writes a 12-digit number said in groups.
+  const digits = normalizeDigits(text).replace(/(?<![\d,])(\d{4})\s(\d{4})\s(\d{4})(?![\d,])/g, "$1$2$3");
   const typed = digits.match(/\b\d{12}\b/g) ?? [];
   for (const candidate of typed) {
     const at = digits.indexOf(candidate);
@@ -260,8 +265,13 @@ function findAccount(text: string): string | undefined {
   return undefined;
 }
 
+/** Chrome writes a spoken mobile number as "98765 43210". Join those halves. */
+function joinSpokenGroups(text: string): string {
+  return text.replace(/(?<![\d,])(\d{5})[\s-](\d{5})(?![\d,])/g, "$1$2");
+}
+
 function findPhones(text: string): string[] {
-  const digits = normalizeDigits(text);
+  const digits = joinSpokenGroups(normalizeDigits(text));
   const found: string[] = [];
   const pattern = /(?:\+91[\s-]?)?[6-9]\d{9}/g;
   let match: RegExpExecArray | null;
@@ -316,7 +326,7 @@ export function extractRules(
   options?: ExtractOptions,
 ): RuleExtraction {
   const now = options?.now ?? new Date();
-  const text = transcript.trim();
+  const text = romanize(transcript.trim());
   const lower = text.toLowerCase();
   const extraction: RuleExtraction = {
     fields: {},
@@ -382,7 +392,7 @@ export function extractRules(
   }
 
   const name = findName(text);
-  if (name) put(extraction, current, "name", name, 0.8);
+  if (name) put(extraction, current, "name", /[ऀ-ॿ]/.test(transcript) ? plainName(name) : name, 0.8);
 
   const fraud = fraudOf(text);
   if (fraud) {
@@ -392,10 +402,19 @@ export function extractRules(
     }
   }
 
-  if (/\b(block|blocked|band)\b/.test(lower)) {
-    const negative = /\b(block|band)\b.{0,20}\b(nahi|nahin|not)\b|\b(nahi|nahin|not)\b.{0,20}\b(block|band)\b/.test(
-      lower,
-    );
+  // "KYC band ho jayegi" is the scammer's threat, not the user blocking anything.
+  // Drop threat clauses before looking for "I blocked it".
+  const blockText = lower.replace(
+    /[^.?!,]*\b(block|band)\b\s+(ho\s+)?(jayega|jayegi|jaega|jaegi|jaayega|jaayegi|jaye?ga|hoga|hogi|ho jaega)[^.?!,]*|will be (blocked|closed)/g,
+    " ",
+  );
+  const blockSaid =
+    /\b(block|blocked|band)\b/.test(blockText) &&
+    (focus === "blockedYet" ||
+      /\b(upi|card|account|khata|atm|bank)\b|\b(kar|karwa|kara|ho)\s+(diya|di|gaya|gayi)\b|\bblocked\b/.test(blockText));
+  if (blockSaid) {
+    const negative =
+      /\b(block|band)\b.{0,20}\b(nahi|nahin|not)\b|\b(nahi|nahin|not)\b.{0,20}\b(block|band)\b/.test(blockText);
     put(extraction, current, "blockedYet", !negative, 0.75);
   }
   if (/aur\s+(paise?\s+)?kat|still debit|aur debit|aur paisa|paise?\s+ja rahe/.test(lower)) {

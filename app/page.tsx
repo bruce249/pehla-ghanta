@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import LanguageChip from "@/components/LanguageChip";
+import AppHeader from "@/components/AppHeader";
+import MicButton from "@/components/MicButton";
 import { defaultLanguage, isLangCode, t } from "@/lib/i18n";
 import { createCase, loadLanguage, saveCase, saveLanguage } from "@/lib/storage";
 import type { LangCode } from "@/lib/types";
@@ -30,48 +31,29 @@ export default function HomePage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col px-5 py-6">
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-[28px] font-bold leading-tight">Pehla Ghanta</h1>
-          <p className="mt-1 text-[20px] leading-snug">{t(lang, "tagline")}</p>
-        </div>
-        <LanguageChip lang={lang} onChange={changeLanguage} />
-      </header>
+    <main className="pg-page">
+      <AppHeader lang={lang} onLanguage={changeLanguage} heading="h1" />
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-10">
-        <button
-          type="button"
-          onClick={() => startCase(false)}
-          className="flex h-56 w-56 items-center justify-center rounded-full bg-action px-6 text-center text-[28px] font-bold leading-tight text-white"
-          aria-label={t(lang, "micCta")}
-        >
-          {t(lang, "micCta")}
-        </button>
-        <Link
-          href="/scam-check"
-          className="flex min-h-14 w-full items-center justify-center rounded-2xl border-2 border-navy px-4 text-center text-[22px] font-semibold"
-        >
+      <div className="pg-hero-block">
+        <h1 className="pg-h1 pg-center">{t(lang, "homeTitle")}</h1>
+        <p className="pg-lead pg-center">{t(lang, "homeLead")}</p>
+        <MicButton variant="hero" label={t(lang, "micCta")} listening={false} onPress={() => startCase(false)} />
+        <Link href="/scam-check" className="pg-btn pg-btn-line">
           {t(lang, "scamCheck")}
         </Link>
+        {/* No mic, no key: the example plays the whole hour by itself in about a minute. */}
+        <button type="button" onClick={() => startCase(true)} className="pg-btn pg-btn-quiet pg-demo-cta">
+          ▶ {t(lang, "tryDemo")}
+        </button>
       </div>
 
-      <nav className="flex flex-col gap-2 pb-4">
-        <Link href="/cases" className="min-h-14 text-[20px] underline">
+      <nav className="pg-link-row">
+        <Link href="/cases" className="pg-text-link">
           {t(lang, "myCases")}
         </Link>
-        <button
-          type="button"
-          onClick={() => startCase(true)}
-          className="min-h-14 text-left text-[20px] underline"
-        >
-          {t(lang, "tryDemo")}
-        </button>
       </nav>
 
-      <footer className="border-t border-navy/15 pt-4 text-[18px] leading-snug text-navy/80">
-        {t(lang, "footer")}
-      </footer>
+      <footer className="pg-footer">{t(lang, "footer")}</footer>
     </main>
   );
 }

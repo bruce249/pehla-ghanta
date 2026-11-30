@@ -31,32 +31,26 @@ export default function LanguageChip({
   }, [open]);
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="pg-lang">
       <button
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t(lang, "chooseLanguage")}
-        className="min-h-14 rounded-full border-2 border-navy bg-white px-4 text-[18px] font-semibold text-navy"
+        className="pg-lang-btn"
         onClick={() => setOpen((value) => !value)}
       >
         {LANG_LABELS[lang]}
       </button>
       {open ? (
-        <ul
-          role="listbox"
-          aria-label={t(lang, "chooseLanguage")}
-          className="absolute right-0 z-20 mt-2 max-h-80 w-56 overflow-auto rounded-2xl border-2 border-navy bg-white"
-        >
+        <ul role="listbox" aria-label={t(lang, "chooseLanguage")} className="pg-lang-menu">
           {LANG_CODES.map((code) => (
             <li key={code}>
               <button
                 type="button"
                 role="option"
                 aria-selected={code === lang}
-                className={`min-h-14 w-full px-4 text-left text-[20px] ${
-                  code === lang ? "bg-navy text-white" : "text-navy"
-                }`}
+                className="pg-lang-option"
                 onClick={() => {
                   onChange(code);
                   setOpen(false);

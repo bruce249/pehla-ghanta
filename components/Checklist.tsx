@@ -1,11 +1,11 @@
 "use client";
 
 import { CHECKLIST, checklistState } from "@/lib/flow";
-import { t } from "@/lib/i18n";
+import { plainHow, t } from "@/lib/i18n";
 import { displayValue } from "@/lib/storage";
 import type { Case } from "@/lib/types";
 
-const LABEL: Record<string, "checkName" | "checkBank" | "checkAmount" | "checkTime" | "checkUtr" | "checkWhere" | "checkHow" | "checkSafety"> = {
+const LABEL = {
   identity: "checkName",
   bank: "checkBank",
   amount: "checkAmount",
@@ -14,16 +14,27 @@ const LABEL: Record<string, "checkName" | "checkBank" | "checkAmount" | "checkTi
   moneyWentTo: "checkWhere",
   how: "checkHow",
   safety: "checkSafety",
-};
+} as const;
 
-function shown(c: Case, field: string): string {
-  const value = (c as unknown as Record<string, unknown>)[field];
+function money(amount: number): string {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+function shown(data: Case, field: string): string {
+  const value = (data as unknown as Record<string, unknown>)[field];
   if (value === undefined || value === "") return "";
-  if (typeof value === "boolean") return value ? "yes" : "no";
+  if (typeof value === "boolean") return t(data.language, value ? "yesShort" : "noShort");
+  if (field === "amount" && typeof value === "number") return money(value);
+  if (field === "howItHappened") return plainHow(data.language, data.fraudType, data.howItHappened);
   if (field === "debitTime") {
     const date = new Date(String(value));
     if (!Number.isNaN(date.getTime())) {
-      return date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+      const locale = data.language === "hi" ? "hi-IN" : "en-IN";
+      return date.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
     }
   }
   return displayValue(field, String(value));
@@ -31,40 +42,38 @@ function shown(c: Case, field: string): string {
 
 export default function Checklist({
   data,
+  activeField,
   onEdit,
 }: {
   data: Case;
+  activeField?: string;
   onEdit: (field: string) => void;
 }) {
   return (
-    <ol className="flex flex-col gap-2">
-      {CHECKLIST.map((item, index) => {
-        const done = checklistState(data, item.fields) === "done";
-        const detail = item.fields.map((field) => shown(data, field)).filter(Boolean).join(", ");
-        return (
-          <li key={item.key} className="flex min-h-14 items-center gap-3 rounded-2xl border border-navy/15 px-3">
-            <span
-              aria-hidden="true"
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[18px] font-bold ${
-                done ? "bg-done text-white" : "border-2 border-navy/30 text-navy/50"
-              }`}
-            >
-              {done ? "✓" : index + 1}
-            </span>
-            <span className="flex-1 text-[18px] leading-snug">
-              {t(data.language, LABEL[item.key])}
-              {detail ? <span className="mt-1 block text-[16px] text-navy/70">{detail}</span> : null}
-            </span>
-            <button
-              type="button"
-              onClick={() => onEdit(item.fields[0])}
-              className="min-h-14 px-2 text-[18px] underline"
-            >
-              {t(data.language, "edit")}
-            </button>
-          </li>
-        );
-      })}
-    </ol>
+    <section className="pg-stack">
+      <h2 className="pg-section">{t(data.language, "savedTitle")}</h2>
+      <ol className="pg-check-list">
+        {CHECKLIST.map((item, index) => {
+          const done = checklistState(data, item.fields) === "done";
+          const now = activeField ? item.fields.includes(activeField) : false;
+          const detail = item.fields.map((field) => shown(data, field)).filter(Boolean).join(", ");
+          const state = done ? "pg-check pg-check-done" : now ? "pg-check pg-check-now" : "pg-check";
+          return (
+            <li key={item.key} className={state}>
+              <span className="pg-check-mark" aria-hidden="true">
+                {done ? "✓" : index + 1}
+              </span>
+              <span className="pg-check-copy">
+                <span className="pg-check-label">{t(data.language, LABEL[item.key as keyof typeof LABEL])}</span>
+                {detail ? <span className="pg-check-detail">{detail}</span> : null}
+              </span>
+              <button type="button" onClick={() => onEdit(item.fields[0])} className="pg-btn pg-btn-line pg-btn-slim">
+                {t(data.language, "edit")}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

@@ -19,7 +19,7 @@ export default function TypeFallback({
 
   return (
     <form
-      className="flex w-full flex-col gap-3"
+      className="pg-stack"
       onSubmit={(event) => {
         event.preventDefault();
         const text = value.trim();
@@ -28,22 +28,19 @@ export default function TypeFallback({
         setValue("");
       }}
     >
-      {note ? <p className="text-[20px] leading-snug">{note}</p> : null}
-      <label className="flex flex-col gap-2 text-[20px] font-semibold">
+      {note ? <p className="pg-note pg-note-warn">{note}</p> : null}
+      <label className="pg-label">
         {label}
         <textarea
           value={value}
           onChange={(event) => setValue(event.target.value)}
           placeholder={placeholder}
           aria-label={label}
-          rows={4}
-          className="min-h-28 w-full rounded-2xl border-2 border-navy bg-white p-3 text-[20px] font-normal text-navy"
+          rows={3}
+          className="pg-field"
         />
       </label>
-      <button
-        type="submit"
-        className="min-h-14 rounded-2xl bg-navy px-4 text-[20px] font-semibold text-white"
-      >
+      <button type="submit" className="pg-btn pg-btn-navy">
         {sendLabel}
       </button>
     </form>

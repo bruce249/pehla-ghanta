@@ -30,15 +30,24 @@ export const BANKS: BankInfo[] = [
   { id: "bhim", name: "BHIM", aliases: ["bhim"], phone: null, website: "https://www.bhimupi.org.in" },
 ];
 
+/**
+ * The bank named first wins, so "SBI se kata, phone pe call aaya" is SBI,
+ * not PhonePe. At the same position the longer alias wins
+ * ("bank of india" over "india"-style overlaps).
+ */
 export function matchBank(text: string): string | undefined {
-  const found = BANKS.flatMap((bank) =>
-    bank.aliases.map((alias) => ({ name: bank.name, alias: alias.toLowerCase() })),
-  ).sort((a, b) => b.alias.length - a.alias.length);
-  for (const item of found) {
-    const pattern = new RegExp(`\\b${item.alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
-    if (pattern.test(text)) return item.name;
+  let best: { name: string; at: number; length: number } | undefined;
+  for (const bank of BANKS) {
+    for (const alias of bank.aliases) {
+      const pattern = new RegExp(`\\b${alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+      const match = pattern.exec(text);
+      if (!match) continue;
+      const better =
+        !best || match.index < best.at || (match.index === best.at && alias.length > best.length);
+      if (better) best = { name: bank.name, at: match.index, length: alias.length };
+    }
   }
-  return undefined;
+  return best?.name;
 }
 
 export function bankByName(name: string | undefined): BankInfo | undefined {

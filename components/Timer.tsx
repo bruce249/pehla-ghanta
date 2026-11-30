@@ -5,12 +5,6 @@ import { fill, t } from "@/lib/i18n";
 import { minutesSinceDebit, timerTone } from "@/lib/timer";
 import type { LangCode } from "@/lib/types";
 
-const TONE_CLASS = {
-  ok: "text-done",
-  soon: "text-warn",
-  late: "text-late",
-};
-
 export default function Timer({
   debitTime,
   createdAt,
@@ -31,7 +25,7 @@ export default function Timer({
   const tone = timerTone(minutes);
 
   return (
-    <p className={`text-[28px] font-bold ${TONE_CLASS[tone]}`} aria-live="polite">
+    <p className={`pg-timer pg-timer-${tone}`} aria-live="polite">
       {fill(t(lang, "minutesSince"), { n: minutes })}
     </p>
   );
