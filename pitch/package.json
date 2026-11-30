@@ -1,0 +1,8 @@
+{
+  "name": "pehla-ghanta-pitch",
+  "private": true,
+  "description": "Build tools for the Round 2 pitch deck. Not part of the app.",
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}
