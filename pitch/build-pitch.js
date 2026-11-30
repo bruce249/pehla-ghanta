@@ -247,6 +247,53 @@ async function main() {
     slide.addNotes("The helpline is not the problem. The handoff is. We turn the left box into the right box by voice, in the victim's language, in about a minute.");
   }
 
+  // --- 4b. Users ---
+  {
+    const slide = pres.addSlide({ masterName: "Light" });
+    slide.addText("Who it is for", { placeholder: "title" });
+
+    const people = [
+      ["The person who lost the money", "Adults aged 45 to 80 who use UPI on Android. Often not comfortable reading English. In shock, often alone at home, minutes after a debit SMS. They can talk; they cannot fill a form right now."],
+      ["The family member", "A son, daughter or neighbour who gets the finished English complaint on WhatsApp, and can file it on cybercrime.gov.in or send it to the bank."],
+      ["Someone who is not sure yet", "A person on a suspicious call who has not lost money. \"Kya ye scam hai?\" checks the call and offers a button to ring family."],
+    ];
+    people.forEach(([title, body], index) => {
+      const y = 1.3 + index * 1.42;
+      slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+        x: 0.5, y, w: 7.4, h: 1.3, fill: { color: index === 0 ? BLUSH : WASH }, rectRadius: 0.1,
+        objectName: `user-card-${index + 1}`,
+      });
+      slide.addText(title, textBox({
+        x: 0.75, y: y + 0.12, w: 6.9, h: 0.36, fontSize: 17, bold: true, color: C.accent1, objectName: `user-title-${index + 1}`,
+      }));
+      slide.addText(body, textBox({
+        x: 0.75, y: y + 0.5, w: 6.9, h: 0.75, fontSize: 13, color: C.text1, objectName: `user-body-${index + 1}`,
+      }));
+    });
+
+    slide.addText("Designed for them", textBox({
+      x: 8.3, y: 1.3, w: 4.5, h: 0.4, fontSize: 18, bold: true, color: NAVY, objectName: "design-title",
+    }));
+    slide.addText(
+      [
+        "Hindi first; speech in 10 Indian languages",
+        "Text at least 20 px, high contrast",
+        "One main action per screen, big buttons",
+        "No jargon: \"the 12-digit number in your bank SMS\", not \"UTR\"",
+        "Calm words: \"घबराइए मत\" (don't panic)",
+      ].map((t, i, all) => ({ text: t, options: { bullet: true, breakLine: i < all.length - 1, paraSpaceAfter: 8 } })),
+      textBox({ x: 8.3, y: 1.8, w: 4.5, h: 2.6, fontSize: 15, color: C.text1, objectName: "design-body" }),
+    );
+    slide.addText(
+      [
+        { text: "How many: ", options: { bold: true, breakLine: false } },
+        { text: "23.02 lakh complaints have already come through the 1930 system. Behind each one was a person who needed these facts in the first minutes.", options: { breakLine: false } },
+      ],
+      textBox({ x: 8.3, y: 4.6, w: 4.5, h: 1.3, fontSize: 15, color: C.text1, objectName: "users-scale" }),
+    );
+    slide.addNotes("Our main user is not tech-savvy and is not calm. Every design choice follows from that: voice first, their language, one thing per screen, and a relative who can take over the English part.");
+  }
+
   // --- 5. Demo in five screens ---
   {
     const slide = pres.addSlide({ masterName: "Light" });
@@ -334,71 +381,73 @@ async function main() {
     slide.addNotes("A complaint can wait two minutes. A second debit cannot. So when the person says they shared a PIN, the app stops collecting facts and walks them through blocking first.");
   }
 
-  // --- 8. Runs anywhere ---
+  // --- 8. Dependencies ---
   {
     const slide = pres.addSlide({ masterName: "Light" });
-    slide.addText("Runs on any phone, with no key and no server bill", { placeholder: "title" });
+    slide.addText("What it depends on, and what happens if each part fails", { placeholder: "title" });
 
-    const cards = [
-      ["No API key needed", "Speech is the browser's. Extraction is local rules with Hindi and English number words."],
-      ["One command", "docker compose up --build. No .env file. Open localhost:3000."],
-      ["Works offline", "The app shell is cached. The rules run on the phone."],
-      ["AI is optional and checked", "An LLM can take a second pass if a key is set. A number it returns is kept only if those digits were actually said."],
-      ["Tested", "148 automated tests, including the full demo case and Devanagari speech."],
-      ["Ready to swap speech", "Browser speech today. Bhashini or Sarvam can replace one file, lib/speech.ts, without touching the screens."],
+    const head = (t) => ({ text: t, options: { bold: true, color: WHITE, fill: { color: NAVY } } });
+    const cell = (t, extra) => ({ text: t, options: Object.assign({ color: NAVY }, extra) });
+    const rows = [
+      [head("Part"), head("What it uses today"), head("If it fails, is missing, or gets costly")],
+      [cell("Listening", { bold: true }), cell("The browser's Web Speech API. In Chrome this is Google's speech service. No key, no bill to us."), cell("The person types, or a relative types for them. The built-in example still plays.")],
+      [cell("Speaking", { bold: true }), cell("The phone's own read-aloud voice (speechSynthesis)."), cell("Every prompt is also on screen in large text.")],
+      [cell("Understanding", { bold: true }), cell("Local rules on the phone: Devanagari, Hinglish and English, Hindi number words. No key."), cell("Nothing to fail. 148 automated tests cover it.")],
+      [cell("Optional AI", { bold: true }), cell("Any OpenAI-compatible API (OpenAI, Groq, OpenRouter, Gemini), only if LLM_API_KEY is set."), cell("10-second timeout, then the rules. A number from the AI is kept only if those digits were actually said.")],
+      [cell("Hosting and data", { bold: true }), cell("One Docker container. No database, no login. Cases stay in the phone's browser."), cell("Nothing leaves the phone, so there is no server data to lose or leak.")],
+      [cell("1930 and cybercrime.gov.in", { bold: true }), cell("No integration. The person makes the call and files; the app prepares what to say and write."), cell("If the portal changes, only the document templates change.")],
     ];
-    cards.forEach(([title, body], index) => {
-      const col = index % 3;
-      const row = Math.floor(index / 3);
-      const x = 0.5 + col * 4.2;
-      const y = 1.3 + row * 2.6;
-      slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
-        x, y, w: 4.0, h: 2.4, fill: { color: index === 0 ? MINT : WASH }, rectRadius: 0.1,
-        objectName: `run-card-${index + 1}`,
-      });
-      slide.addText(title, textBox({
-        x: x + 0.25, y: y + 0.2, w: 3.5, h: 0.42, fontSize: 18, bold: true,
-        color: index === 0 ? GREEN : C.accent1, objectName: `run-title-${index + 1}`,
-      }));
-      slide.addText(body, textBox({
-        x: x + 0.25, y: y + 0.75, w: 3.5, h: 1.5, fontSize: 17, color: C.text1, objectName: `run-body-${index + 1}`,
-      }));
+    slide.addTable(rows, {
+      x: 0.5, y: 1.25, w: 12.3, colW: [2.4, 5.1, 4.8],
+      fontFace: "Calibri", fontSize: 13, valign: "middle",
+      border: { type: "solid", pt: 0.75, color: "C9D3E1" },
+      fill: { color: WHITE }, margin: 0.08,
+      objectName: "deps-table",
     });
-    slide.addNotes("Public infrastructure has to run when the budget is zero and the network is bad. Nothing here sends a bill. The AI layer is a bonus, never a dependency, and it can never put a number into a complaint that the person did not say.");
+    slide.addText(
+      "Later: Bhashini or Sarvam can replace the browser's speech by changing one file (lib/speech.ts), with no change to the screens.",
+      textBox({ x: 0.5, y: 6.15, w: 12.3, h: 0.4, fontSize: 14, italic: true, color: C.text2, objectName: "deps-later" }),
+    );
+    slide.addNotes("Every dependency has a fallback, and none of them sends us a bill. The only outside service in the core flow is the browser's own speech recognition, and typing replaces it if it is missing.");
   }
 
-  // --- 9. Next ---
+  // --- 9. Launch plan ---
   {
     const slide = pres.addSlide({ masterName: "Light" });
-    slide.addText("From prototype to the first hour of every case", { placeholder: "title" });
-    slide.addText("Next steps. Not built yet.", textBox({
-      x: 0.5, y: 1.15, w: 12.3, h: 0.36, fontSize: 15, italic: true, color: C.text2, objectName: "next-kicker",
+    slide.addText("Launch plan: be on the phone before the scam call", { placeholder: "title" });
+    slide.addText("Nothing has launched yet. This is the plan, in order.", textBox({
+      x: 0.5, y: 1.15, w: 12.3, h: 0.36, fontSize: 15, italic: true, color: C.text2, objectName: "launch-kicker",
     }));
 
-    const steps = [
-      ["Bank debit alerts. ", "A \"Not you? Tell us\" link in the debit SMS opens the app with the amount and time already filled."],
-      ["1930 call-takers. ", "The card follows the order the officer types in, so each call is shorter. Pilot with one state cyber cell."],
-      ["Indian speech models. ", "Bhashini or Sarvam for better recognition on low-end phones and in more languages."],
-      ["Feature phones. ", "The same questions over an IVR line for people without a smartphone."],
+    const phases = [
+      ["1 · Families first", "Weeks 1 to 4", "Grown children share the link with parents on WhatsApp and add it to the home screen, before anything goes wrong. \"Kya ye scam hai?\" gives a reason to open it on an ordinary day. The English complaint comes back to the same family chat."],
+      ["2 · Places they trust","Months 2 to 3", "Senior citizen groups, housing societies and bank branch posters with a QR code. State cyber cells already run awareness drives; we ask to be the link they hand out."],
+      ["3 · At the moment of loss", "After a pilot", "A \"Not you?\" link in bank debit SMS that opens the app with the amount and time filled. A pilot with one state 1930 team, whose call-takers get facts in the order they type them. Bhashini or Sarvam speech, then an IVR line for feature phones."],
     ];
-    steps.forEach(([head, body], index) => {
-      const y = 1.8 + index * 1.05;
-      slide.addShape(pres.shapes.OVAL, {
-        x: 0.5, y: y + 0.175, w: 0.5, h: 0.5, fill: { color: RED }, objectName: `next-disc-${index + 1}`,
+    phases.forEach(([title, when, body], index) => {
+      const x = 0.5 + index * 4.2;
+      slide.addShape(pres.shapes.ROUNDED_RECTANGLE, {
+        x, y: 1.7, w: 4.0, h: 3.85, fill: { color: index === 2 ? BLUSH : WASH }, rectRadius: 0.1,
+        objectName: `phase-card-${index + 1}`,
       });
-      slide.addText(String(index + 1), textBox({
-        x: 0.5, y: y + 0.175, w: 0.5, h: 0.5, fontSize: 18, bold: true, color: WHITE, align: "center", valign: "middle",
-        objectName: `next-num-${index + 1}`,
+      slide.addText(title, textBox({
+        x: x + 0.25, y: 1.88, w: 3.5, h: 0.42, fontSize: 18, bold: true, color: C.accent1, objectName: `phase-title-${index + 1}`,
       }));
-      slide.addText(
-        [
-          { text: head, options: { bold: true, breakLine: false } },
-          { text: body, options: { breakLine: false } },
-        ],
-        textBox({ x: 1.25, y, w: 11.5, h: 0.85, fontSize: 18, color: C.text1, valign: "middle", objectName: `next-text-${index + 1}` }),
-      );
+      slide.addText(when, textBox({
+        x: x + 0.25, y: 2.32, w: 3.5, h: 0.32, fontSize: 13, italic: true, color: C.text2, objectName: `phase-when-${index + 1}`,
+      }));
+      slide.addText(body, textBox({
+        x: x + 0.25, y: 2.75, w: 3.5, h: 2.7, fontSize: 14, color: C.text1, objectName: `phase-body-${index + 1}`,
+      }));
     });
-    slide.addNotes("The app already works on its own. The biggest lever is distribution at the moment of loss: the debit SMS. The second is the other end of the call: a 1930 officer receiving facts in the order they need.");
+    slide.addText(
+      [
+        { text: "How we know it works: ", options: { bold: true, breakLine: false } },
+        { text: "minutes from opening the app to a ready 1930 card, how many of the eight facts are filled, and how many cases end with an acknowledgement number saved.", options: { breakLine: false } },
+      ],
+      textBox({ x: 0.5, y: 5.75, w: 12.3, h: 0.75, fontSize: 15, color: C.text1, objectName: "launch-metrics" }),
+    );
+    slide.addNotes("The hardest part is being installed before the scam happens. So the first users are reached through their children, who already worry about this. Then through the places older people already trust. Only after a pilot do we go to banks and the 1930 team.");
   }
 
   // --- 10. Close ---
