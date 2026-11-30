@@ -1,5 +1,7 @@
 # Pehla Ghanta
 
+**Live:** https://pehla-ghanta.vercel.app (open in Chrome, then tap **▶ 1 मिनट का उदाहरण देखें**)
+
 Someone in India has just lost money to a phone or UPI scam. The first hour matters, and the 1930 cybercrime helpline needs a few exact facts. Pehla Ghanta is a voice-first web app for that hour. The person speaks in their own language. The app pulls out the details, asks only for what is missing, reads numbers back, and produces a large 1930 card plus English documents a family member can send on.
 
 ## Quick start
